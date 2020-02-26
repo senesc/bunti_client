@@ -28,7 +28,14 @@ class _LoginPageState extends State<LoginPage> {
       builder: (context, snapshot) {
         if (snapshot.data != null) {
           Navigator.pop(context, snapshot.data.uid != null);
-          return Placeholder();
+          return SafeArea(
+              child: Container(
+            color: Colors.white,
+            child: Center(
+              child: CircularProgressIndicator(),
+            ),
+          ));
+          ;
         } else {
           return Scaffold(
               body: SafeArea(

@@ -123,7 +123,13 @@ class _MainPageState extends State<MainPage> {
         }
         _loginOngoing = false;
       });
-      return Placeholder();
+      return SafeArea(
+          child: Container(
+            color: Colors.white,
+        child: Center(
+          child: CircularProgressIndicator(),
+        ),
+      ));
     } else if (_needsLogin == false) {
       return Scaffold(
         appBar: AppBar(
@@ -134,7 +140,13 @@ class _MainPageState extends State<MainPage> {
         body: HomePage(),
       );
     } else {
-      return Placeholder();
+      return SafeArea(
+          child: Container(
+            color: Colors.white,
+        child: Center(
+          child: CircularProgressIndicator(),
+        ),
+      ));
     }
   }
 }
