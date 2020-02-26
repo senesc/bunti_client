@@ -1,4 +1,12 @@
+import 'dart:async';
+import 'dart:developer' as dev;
+import 'package:bunti_client/widgets/Drawer.dart';
+import 'package:bunti_client/widgets/Home.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import 'util/FirebaseSingleton.dart';
+import 'widgets/Login.dart';
 
 void main() => runApp(MyApp());
 
@@ -11,77 +19,122 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: MyHomePage(),
+      home: MainPage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  MyHomePage({Key key}) : super(key: key);
+class MainPage extends StatefulWidget {
+  MainPage({Key key}) : super(key: key);
 
   @override
-  _MyHomePageState createState() => _MyHomePageState();
+  _MainPageState createState() => _MainPageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _MainPageState extends State<MainPage> {
+  bool _loginOngoing = false;
+  bool _needsLogin;
+  final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _fbUtil.multiAuthStateChanged.listen((u) {
+        if (u == null) {
+          setState(() {
+            _needsLogin = true;
+          });
+        }
+      });
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Invoke "debug painting" (press "p" in the console, choose the
-          // "Toggle Debug Paint" action from the Flutter Inspector in Android
-          // Studio, or the "Toggle Debug Paint" command in Visual Studio Code)
-          // to see the wireframe for each widget.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              'You have pushed the button this many times:',
-            ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.display1,
-            ),
-          ],
+    /*return FutureBuilder(
+      future: _fbUtil.initUser,
+      builder: (context, initSn) {
+        if (initSn.hasData) {
+          dev.log('has data');
+          return StreamBuilder<FirebaseUser>(
+            stream: initSn.data,
+            builder: (context, snapshot) {
+              if (snapshot.data == null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) async {
+                  if (snapshot.data == null &&
+                          (_hasLoggedIn == null || _hasLoggedIn is! Future) ||
+                      _hasLoggedIn == false) {
+                    _hasLoggedIn = Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => LoginPage()));
+                  }
+                });
+                return Container(
+                  color: Colors.white,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              } else {
+                return Scaffold(
+                  appBar: AppBar(
+                    title: Text("🅱unti della Tom🅱ola"),
+                    centerTitle: true,
+                  ),
+                  drawer: MyDrawer(),
+                  body: HomePage(),
+                );
+              }
+            },
+          );
+        } else {
+          return SafeArea(
+              child: Scaffold(
+            body: Container(
+                child: Center(
+              child: Column(
+                  children: [CircularProgressIndicator(), Text('Loading...')]),
+            )),
+          ));
+        }
+      },
+    );*/
+    if (_needsLogin == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        _fbUtil.initComplete.then((_) {
+          setState(() {
+            _needsLogin = (_fbUtil.currentUser == null);
+          });
+        });
+      });
+      return SafeArea(
+          child: Scaffold(
+        body: Container(
+            child: Center(
+          child: Column(
+              children: [CircularProgressIndicator(), Text('Loading...')]),
+        )),
+      ));
+    } else if (_needsLogin == true && !_loginOngoing) {
+      _loginOngoing = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (await Navigator.push(context,
+                MaterialPageRoute(builder: (context) => LoginPage())) ??
+            false) {
+          _needsLogin = false;
+        }
+        _loginOngoing = false;
+      });
+      return Placeholder();
+    } else if (_needsLogin == false) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text("🅱unti della Tom🅱ola"),
+          centerTitle: true,
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
-    );
+        drawer: MyDrawer(),
+        body: HomePage(),
+      );
+    } else {
+      return Placeholder();
+    }
   }
 }
