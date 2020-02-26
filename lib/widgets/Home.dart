@@ -21,21 +21,45 @@ class _HomePageState extends State<HomePage> {
     return Container(child: showActions());
   }
 
-  Widget showActions() => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          OutlineButton(
-            child: Text("Log out"),
-            onPressed: () => _fbUtil.signOut(),
-          ),
-          Spacer(),
-          Text('Cose di debug - non toccare pls'),
-          OutlineButton(
-              onPressed: () async {
-                _fbUtil.createPrize();
-              },
-              child: Text("Create prize")),
-        ],
+  Widget showActions() => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: <Widget>[
+            Column(
+              children: <Widget>[
+                OutlineButton(
+                  child: Text("Log out"),
+                  onPressed: () => _fbUtil.signOut(),
+                ),
+                OutlineButton(
+                    onPressed: () async {
+                      await _fbUtil.getProfilePic();
+                      setState(() {});
+                    },
+                    child: Text("Download img")),
+                OutlineButton(
+                  onPressed: () async {
+                    await _fbUtil.uploadProfilePic();
+                    setState(() {});
+                  },
+                  child: Text("Upload img - impiega tipo 7 sec"),
+                ),
+              ],
+            ),
+            _fbUtil.downloadUrl == null
+                ? Container()
+                : Image.network(_fbUtil.downloadUrl),
+            Column(
+              children: <Widget>[
+                Text('Cose di debug - non toccare pls'),
+                OutlineButton(
+                    onPressed: () async {
+                      _fbUtil.createPrize();
+                    },
+                    child: Text("Create prize")),
+              ],
+            )
+          ],
+        ),
       );
 }

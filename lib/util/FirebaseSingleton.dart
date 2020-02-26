@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:file_picker/file_picker.dart';
 import 'dart:async';
 import 'dart:developer' as dev;
 
@@ -11,11 +15,14 @@ class FirebaseUtil {
 
   final FirebaseAuth _fbAuth = FirebaseAuth.instance;
   final CloudFunctions _cFunc = CloudFunctions.instance;
+  FirebaseStorage _fbStor;
   HttpsCallable _func;
 
   Stream<FirebaseUser> multiAuthStateChanged;
   Future<void> initComplete;
   FirebaseUser currentUser;
+
+  String downloadUrl;
 
   FirebaseUtil() {
     initComplete =
@@ -23,6 +30,7 @@ class FirebaseUtil {
     multiAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
     multiAuthStateChanged.listen((u) => currentUser = u);
     _func = _cFunc.getHttpsCallable(functionName: 'createPrize');
+    _fbStor = FirebaseStorage();
   }
 
   Future<void> signIn(String email, String password) async {
@@ -47,6 +55,46 @@ class FirebaseUtil {
 
   Future<void> signOut() async {
     await _fbAuth.signOut();
+  }
+
+  Future<String> uploadProfilePic([File f]) async {
+    f ??= await FilePicker.getFile();
+    final StorageReference ref = _fbStor
+        .ref()
+        .child('profilepics')
+        .child(currentUser.uid)
+        .child('profilepic.jpeg');
+    dev.log('/profilepics/${currentUser.uid}/profilepic.jpeg');
+    final StorageUploadTask uploadTask = ref.putFile(
+      f,
+      StorageMetadata(contentType: 'image/jpeg'),
+    );
+    await uploadTask.onComplete;
+    await Future.delayed(Duration(seconds: 4));
+    if (uploadTask.isSuccessful) {
+      downloadUrl = await _fbStor
+          .ref()
+          .child('profilepics')
+          .child(currentUser.uid)
+          .child('profilepic_256x256.jpeg')
+          .getDownloadURL();
+    }
+    return downloadUrl;
+  }
+
+  Future<String> getProfilePic([String uid]) async {
+    uid ??= currentUser.uid;
+    try {
+      downloadUrl = await _fbStor
+          .ref()
+          .child('profilepics')
+          .child(uid)
+          .child('profilepic_256x256.jpeg')
+          .getDownloadURL();
+    } catch (e) {
+      dev.log('ERR_PROFILEPIC_NOT_FOUND');
+      return null;
+    }
   }
 
   Future<void> sendEmailVerification() async =>
