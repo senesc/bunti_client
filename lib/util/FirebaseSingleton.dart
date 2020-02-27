@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:async';
@@ -15,7 +16,8 @@ class FirebaseUtil {
 
   final FirebaseAuth _fbAuth = FirebaseAuth.instance;
   final CloudFunctions _cFunc = CloudFunctions.instance;
-  FirebaseStorage _fbStor;
+  final FirebaseDatabase _fbDB = FirebaseDatabase.instance;
+  final FirebaseStorage _fbStor = FirebaseStorage();
   HttpsCallable _func;
 
   Stream<FirebaseUser> multiAuthStateChanged;
@@ -30,7 +32,6 @@ class FirebaseUtil {
     multiAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
     multiAuthStateChanged.listen((u) => currentUser = u);
     _func = _cFunc.getHttpsCallable(functionName: 'createPrize');
-    _fbStor = FirebaseStorage();
   }
 
   Future<void> signIn(String email, String password) async {
@@ -95,6 +96,11 @@ class FirebaseUtil {
       dev.log('ERR_PROFILEPIC_NOT_FOUND');
       return null;
     }
+  }
+
+  Future<int> getLatestBuildNumber() async {
+    return (await _fbDB.reference().child('latest_version_buildnumber').once())
+        .value;
   }
 
   Future<void> sendEmailVerification() async =>

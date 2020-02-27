@@ -1,11 +1,12 @@
-import 'dart:async';
 import 'dart:developer' as dev;
 import 'package:bunti_client/widgets/Drawer.dart';
 import 'package:bunti_client/widgets/Home.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:bunti_client/widgets/UpdateDialog.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'util/FirebaseSingleton.dart';
+import 'util/PreferencesSingleton.dart';
 import 'widgets/Login.dart';
 
 void main() => runApp(MyApp());
@@ -34,7 +35,9 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   bool _loginOngoing = false;
   bool _needsLogin;
+  bool _dontShowAgain = false;
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
+  final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
 
   @override
   void initState() {
@@ -47,56 +50,20 @@ class _MainPageState extends State<MainPage> {
           });
         }
       });
+      await _prefUtil.initComplete;
+      if (_prefUtil.lastVersion < _prefUtil.currentVersion) {
+        _dontShowAgain = false;
+        _prefUtil.setDontShowAgain(false);
+      }
+      if (!_prefUtil.getDontShowAgain() &&
+          await _fbUtil.getLatestBuildNumber() > _prefUtil.currentVersion) {
+        _showUpdateDialog();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    /*return FutureBuilder(
-      future: _fbUtil.initUser,
-      builder: (context, initSn) {
-        if (initSn.hasData) {
-          dev.log('has data');
-          return StreamBuilder<FirebaseUser>(
-            stream: initSn.data,
-            builder: (context, snapshot) {
-              if (snapshot.data == null) {
-                WidgetsBinding.instance.addPostFrameCallback((_) async {
-                  if (snapshot.data == null &&
-                          (_hasLoggedIn == null || _hasLoggedIn is! Future) ||
-                      _hasLoggedIn == false) {
-                    _hasLoggedIn = Navigator.push(context,
-                        MaterialPageRoute(builder: (context) => LoginPage()));
-                  }
-                });
-                return Container(
-                  color: Colors.white,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              } else {
-                return Scaffold(
-                  appBar: AppBar(
-                    title: Text("🅱unti della Tom🅱ola"),
-                    centerTitle: true,
-                  ),
-                  drawer: MyDrawer(),
-                  body: HomePage(),
-                );
-              }
-            },
-          );
-        } else {
-          return SafeArea(
-              child: Scaffold(
-            body: Container(
-                child: Center(
-              child: Column(
-                  children: [CircularProgressIndicator(), Text('Loading...')]),
-            )),
-          ));
-        }
-      },
-    );*/
     if (_needsLogin == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         _fbUtil.initComplete.then((_) {
@@ -125,7 +92,7 @@ class _MainPageState extends State<MainPage> {
       });
       return SafeArea(
           child: Container(
-            color: Colors.white,
+        color: Colors.white,
         child: Center(
           child: CircularProgressIndicator(),
         ),
@@ -142,11 +109,24 @@ class _MainPageState extends State<MainPage> {
     } else {
       return SafeArea(
           child: Container(
-            color: Colors.white,
+        color: Colors.white,
         child: Center(
           child: CircularProgressIndicator(),
         ),
       ));
     }
+  }
+
+  void _showUpdateDialog() {
+    showDialog(
+        context: context,
+        builder: (context) => UpdateDialog(
+            onValueChange: _onValueChange, initialValue: _dontShowAgain));
+  }
+
+  void _onValueChange(bool value) {
+    setState(() {
+      _dontShowAgain = value;
+    });
   }
 }
