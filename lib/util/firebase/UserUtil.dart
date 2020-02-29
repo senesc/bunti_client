@@ -33,7 +33,6 @@ class UserUtil {
     Map<String, dynamic> data = Map<String, dynamic>.from(
         (await _db.reference().child('users').once()).value);
     _userIds = List<String>.from(data.keys.toList());
-    dev.log(_userIds.runtimeType.toString());
     await data.forEach((k, v) async {
       v['uid'] = k;
       v['name'] ??= 'default';
@@ -67,10 +66,5 @@ class UserUtil {
       dev.log(ex.toString());
     }
     return users;
-  }
-
-  Future<int> getLatestBuildNumber() async {
-    return (await _db.reference().child('latest_version_buildnumber').once())
-        .value;
   }
 }

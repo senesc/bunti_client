@@ -1,13 +1,11 @@
 import 'dart:async';
 import 'dart:developer' as dev;
-import 'dart:io';
 
 import 'package:bunti_client/util/firebase/StorageUtil.dart';
 import 'package:bunti_client/util/firebase/UserUtil.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/services.dart';
 
 class FirebaseUtil {
@@ -18,7 +16,6 @@ class FirebaseUtil {
   UserUtil users;
   StorageUtil storage;
   final CloudFunctions _cFunc = CloudFunctions.instance;
-  final FirebaseStorage _fbStor = FirebaseStorage();
   HttpsCallable _func;
 
   Stream<FirebaseUser> multiAuthStateChanged;
@@ -68,4 +65,22 @@ class FirebaseUtil {
 
   Future<void> createPrize([dynamic data]) =>
       _func.call({'name': 'marchetto', 'value': 32});
+
+  Future<int> getLatestBuildNumber() async {
+    int ver = (await FirebaseDatabase.instance
+            .reference()
+            .child('latest_version_buildnumber')
+            .once())
+        .value;
+    dev.log(ver.toString());
+    return ver;
+  }
+
+  Future<String> getLatestBuildName() async {
+    return (await FirebaseDatabase.instance
+            .reference()
+            .child('latest_version_name')
+            .once())
+        .value;
+  }
 }

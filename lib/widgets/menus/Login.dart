@@ -35,7 +35,6 @@ class _LoginPageState extends State<LoginPage> {
               child: CircularProgressIndicator(),
             ),
           ));
-          ;
         } else {
           return Scaffold(
               body: SafeArea(
