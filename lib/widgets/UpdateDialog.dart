@@ -46,7 +46,8 @@ class UpdateDialogState extends State<UpdateDialog> {
               children: <Widget>[
                 Spacer(),
                 FlatButton(
-                    child: Text('Apri App Distribution'), onPressed: null),
+                    child: Text('Apri App Distribution'),
+                    onPressed: null), //TODO launch appdistribution with intent
                 Spacer(),
                 FlatButton(
                     child: Text('OK'),
