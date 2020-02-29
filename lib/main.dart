@@ -56,12 +56,14 @@ class _MainPageState extends State<MainPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _fbUtil.multiAuthStateChanged.listen((u) {
-        if (u == null) {
-          setState(() {
-            _needsLogin = true;
-          });
-        }
+      _fbUtil.initComplete.then((_) {
+        _fbUtil.multiAuthStateChanged.listen((u) {
+          if (u == null) {
+            setState(() {
+              _needsLogin = true;
+            });
+          }
+        });
       });
       _fbUtil.storage.initComplete
           .then((_) => _fbUtil.storage.myPicUrl.then((url) => setState(() {
@@ -73,9 +75,8 @@ class _MainPageState extends State<MainPage> {
           _prefUtil.setDontShowAgain(false);
         }
         if (!_prefUtil.getDontShowAgain() &&
-            await _fbUtil.users.getLatestBuildNumber() >
-                _prefUtil.currentVersion) {
-          _showUpdateDialog();
+            await _fbUtil.getLatestBuildNumber() > _prefUtil.currentVersion) {
+          _showUpdateDialog(await _fbUtil.getLatestBuildName());
         }
       });
     });
@@ -161,11 +162,14 @@ class _MainPageState extends State<MainPage> {
     }
   }
 
-  void _showUpdateDialog() {
+  void _showUpdateDialog(String versionName) {
     showDialog(
         context: context,
         builder: (context) => UpdateDialog(
-            onValueChange: _onValueChange, initialValue: _dontShowAgain));
+              onValueChange: _onValueChange,
+              initialValue: _dontShowAgain,
+              newVersion: versionName,
+            ));
   }
 
   void _onValueChange(bool value) {
