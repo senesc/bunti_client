@@ -1,4 +1,4 @@
-import 'package:bunti_client/util/FirebaseSingleton.dart';
+import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -8,12 +8,12 @@ enum AuthStatus {
   LOGGED_IN,
 }
 
-class HomePage extends StatefulWidget {
+class DebugActionsPage extends StatefulWidget {
   @override
-  _HomePageState createState() => _HomePageState();
+  _DebugActionsPageState createState() => _DebugActionsPageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _DebugActionsPageState extends State<DebugActionsPage> {
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
   @override
@@ -33,22 +33,24 @@ class _HomePageState extends State<HomePage> {
                 ),
                 OutlineButton(
                     onPressed: () async {
-                      await _fbUtil.getProfilePic();
+                      await _fbUtil.storage.getProfilePic();
                       setState(() {});
                     },
                     child: Text("Download img")),
                 OutlineButton(
                   onPressed: () async {
-                    await _fbUtil.uploadProfilePic();
+                    await _fbUtil.storage.uploadProfilePic();
                     setState(() {});
                   },
                   child: Text("Upload img - impiega tipo 7 sec"),
                 ),
               ],
             ),
-            _fbUtil.downloadUrl == null
-                ? Container()
-                : Image.network(_fbUtil.downloadUrl),
+            FutureBuilder(
+              future: _fbUtil.storage.myPicUrl,
+              builder: (context, snapshot) =>
+                  snapshot.hasData ? Image.network(snapshot.data) : Container(),
+            ),
             Column(
               children: <Widget>[
                 Text('Cose di debug - non toccare pls'),
