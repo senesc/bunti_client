@@ -1,4 +1,4 @@
-import 'package:bunti_client/util/FirebaseSingleton.dart';
+import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
