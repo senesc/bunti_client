@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:developer' as dev;
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:package_info/package_info.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PreferencesUtil {
   static final PreferencesUtil _instance = PreferencesUtil();
@@ -20,7 +20,6 @@ class PreferencesUtil {
   Future<bool> _asyncInit() async {
     _prefs = await SharedPreferences.getInstance();
     currentVersion = int.parse((await PackageInfo.fromPlatform()).buildNumber);
-    dev.log(currentVersion.toString());
     lastVersion = _getLastVersionNumber();
     _setLastVersionNumber(currentVersion);
     return Future.value(true);
