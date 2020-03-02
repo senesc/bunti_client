@@ -24,9 +24,6 @@ class UserUtil {
   UserUtil(this._fbUtil) {
     initComplete = Future(() async {
       await _fbUtil.initComplete;
-      if (_fbUtil.currentUser == null) {
-        return false;
-      }
       _fbUtil.onAuthStateChanged.listen((u) {
         initComplete = Future(() async {
           await _fbUtil.initComplete;
@@ -35,7 +32,7 @@ class UserUtil {
         });
       });
       users = await getUsers();
-      return true;
+      return _fbUtil.currentUser != null;
     });
   }
 

@@ -16,8 +16,18 @@ class StorageUtil {
   StorageUtil(this._fbUtil) {
     initComplete = Future(() async {
       await _fbUtil.initComplete;
-      myPicUrl = getProfilePic();
-      return true;
+      _fbUtil.onAuthStateChanged.listen((u) {
+        if (u != null) {
+          myPicUrl = getProfilePic();
+          return true;
+        }
+        return false;
+      });
+      if (_fbUtil.currentUser != null) {
+        myPicUrl = getProfilePic();
+        return true;
+      }
+      return false;
     });
   }
 
