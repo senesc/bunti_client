@@ -37,6 +37,7 @@ class _MainPageState extends State<MainPage> {
   bool _loginOngoing = false;
   bool _needsLogin;
   bool _dontShowAgain = false;
+  Future<bool> _loginProgress;
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
   final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
 
@@ -47,27 +48,24 @@ class _MainPageState extends State<MainPage> {
   ];
 
   String _proPicDownloadUrl = "";
-  set setProPicUrl(String url) {
-    dev.log(url);
+  set proPicUrl(String url) {
     _proPicDownloadUrl = url;
   }
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _fbUtil.initComplete.then((_) {
-        _fbUtil.multiAuthStateChanged.listen((u) {
-          if (u == null) {
-            setState(() {
-              _needsLogin = true;
-            });
-          }
+        _fbUtil.onAuthStateChanged.listen((u) {
+          setState(() {
+            _needsLogin = u == null;
+          });
         });
       });
       _fbUtil.storage.initComplete
           .then((_) => _fbUtil.storage.myPicUrl.then((url) => setState(() {
-                setProPicUrl = url;
+                proPicUrl = url ?? "";
               })));
       _prefUtil.initComplete.then((_) async {
         if (_prefUtil.lastVersion < _prefUtil.currentVersion) {
@@ -84,39 +82,20 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_needsLogin == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        _fbUtil.initComplete.then((_) {
-          setState(() {
-            _needsLogin = (_fbUtil.currentUser == null);
+    if (_needsLogin == true && !_loginOngoing) {
+      _loginOngoing = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loginProgress = Navigator.push<bool>(
+            context, MaterialPageRoute(builder: (context) => LoginPage()));
+        _loginProgress.then((v) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            setState(() {
+              _needsLogin = v;
+              _loginOngoing = false;
+            });
           });
         });
       });
-      return SafeArea(
-          child: Scaffold(
-        body: Container(
-            child: Center(
-          child: Column(
-              children: [CircularProgressIndicator(), Text('Loading...')]),
-        )),
-      ));
-    } else if (_needsLogin == true && !_loginOngoing) {
-      _loginOngoing = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (await Navigator.push(context,
-                MaterialPageRoute(builder: (context) => LoginPage())) ??
-            false) {
-          _needsLogin = false;
-        }
-        _loginOngoing = false;
-      });
-      return SafeArea(
-          child: Container(
-        color: Colors.white,
-        child: Center(
-          child: CircularProgressIndicator(),
-        ),
-      ));
     } else if (_needsLogin == false) {
       return DefaultTabController(
           length: _tabs.length,
@@ -151,15 +130,14 @@ class _MainPageState extends State<MainPage> {
             body: TabBarView(
                 children: [PeoplePage(), Placeholder(), DebugActionsPage()]),
           ));
-    } else {
-      return SafeArea(
-          child: Container(
-        color: Colors.white,
-        child: Center(
-          child: CircularProgressIndicator(),
-        ),
-      ));
     }
+    return SafeArea(
+        child: Container(
+      color: Colors.white,
+      child: Center(
+        child: CircularProgressIndicator(),
+      ),
+    ));
   }
 
   void _showUpdateDialog(String versionName) {
