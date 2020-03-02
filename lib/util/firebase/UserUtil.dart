@@ -24,24 +24,38 @@ class UserUtil {
   UserUtil(this._fbUtil) {
     initComplete = Future(() async {
       await _fbUtil.initComplete;
+      if (_fbUtil.currentUser == null) {
+        return false;
+      }
+      _fbUtil.onAuthStateChanged.listen((u) {
+        initComplete = Future(() async {
+          await _fbUtil.initComplete;
+          users = await getUsers();
+          return true;
+        });
+      });
       users = await getUsers();
       return true;
     });
   }
 
   Future<List<Map<dynamic, dynamic>>> getUsers() async {
-    Map<String, dynamic> data = Map<String, dynamic>.from(
-        (await _db.reference().child('users').once()).value);
-    _userIds = List<String>.from(data.keys.toList());
-    await data.forEach((k, v) async {
-      v['uid'] = k;
-      v['name'] ??= 'default';
-      v['score'] ??= -1;
-      v['mvp_count'] ??= -1;
-      v['signup_date'] ??= 0;
-      v['profile_pic_url'] = await _fbUtil.storage.getProfilePic(k);
-    });
-    return List<Map<dynamic, dynamic>>.from(data.values.toList());
+    try {
+      Map<String, dynamic> data = Map<String, dynamic>.from(
+          (await _db.reference().child('users').once()).value);
+      _userIds = List<String>.from(data.keys.toList());
+      await data.forEach((k, v) async {
+        v['uid'] = k;
+        v['name'] ??= 'default';
+        v['score'] ??= -1;
+        v['mvp_count'] ??= -1;
+        v['signup_date'] ??= 0;
+        v['profile_pic_url'] = await _fbUtil.storage.getProfilePic(k);
+      });
+      return List<Map<dynamic, dynamic>>.from(data.values.toList());
+    } catch (e) {
+      return null;
+    }
   }
 
   List<Map<dynamic, dynamic>> _updateEventToList(Event e) {

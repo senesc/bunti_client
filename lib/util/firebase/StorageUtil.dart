@@ -47,7 +47,8 @@ class StorageUtil {
   }
 
   Future<String> getProfilePic([String uid]) async {
-    uid ??= _fbUtil.currentUser.uid;
+    await initComplete;
+    uid ??= _fbUtil.currentUser?.uid;
     try {
       return await _fbStor
           .ref()
@@ -56,7 +57,7 @@ class StorageUtil {
           .child('profilepic_256x256.jpeg')
           .getDownloadURL();
     } catch (e) {
-      dev.log('PROFILEPIC_NOT_FOUND');
+      dev.log('PROFILEPIC_NOT_FOUND or not logged in');
       return null;
     }
   }
