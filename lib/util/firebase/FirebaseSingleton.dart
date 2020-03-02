@@ -40,7 +40,7 @@ class FirebaseUtil {
           email: email, password: password);
     } on PlatformException catch (e) {
       dev.log(e.code);
-      return Future.error('ERROR');
+      return Future.error(e.code);
     }
   }
 
@@ -50,7 +50,7 @@ class FirebaseUtil {
           email: email, password: password);
     } on PlatformException catch (e) {
       dev.log(e.code);
-      return Future.error('ERROR');
+      return Future.error(e.code);
     }
   }
 
