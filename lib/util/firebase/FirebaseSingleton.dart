@@ -18,7 +18,7 @@ class FirebaseUtil {
   final CloudFunctions _cFunc = CloudFunctions.instance;
   HttpsCallable _func;
 
-  Stream<FirebaseUser> multiAuthStateChanged;
+  Stream<FirebaseUser> onAuthStateChanged;
   Future<bool> initComplete;
   FirebaseUser currentUser;
 
@@ -27,8 +27,8 @@ class FirebaseUtil {
     storage = StorageUtil(this);
     initComplete = Future(() async {
       currentUser = await _fbAuth.currentUser();
-      multiAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
-      multiAuthStateChanged.listen((u) => currentUser = u);
+      onAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
+      onAuthStateChanged.listen((u) => currentUser = u);
       _func = _cFunc.getHttpsCallable(functionName: 'createPrize');
       return true;
     });

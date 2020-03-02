@@ -12,7 +12,7 @@ class MyDrawer extends StatelessWidget {
       child: Column(
         children: <Widget>[
           StreamBuilder<FirebaseUser>(
-              stream: _fbUtil.multiAuthStateChanged,
+              stream: _fbUtil.onAuthStateChanged,
               initialData: null,
               builder: (context, snapshot) {
                 return Container(
