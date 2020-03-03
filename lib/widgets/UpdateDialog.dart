@@ -19,7 +19,6 @@ class UpdateDialogState extends State<UpdateDialog> {
   void initState() {
     super.initState();
     _dontShowAgain = widget.initialValue;
-    String newVersion = widget.newVersion;
   }
 
   Widget build(BuildContext context) {
