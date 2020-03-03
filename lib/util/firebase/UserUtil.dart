@@ -78,4 +78,10 @@ class UserUtil {
     }
     return users;
   }
+
+  Future<void> updateName(String name) =>
+      _db.reference().child('users/${_fbUtil.currentUser.uid}/name').set(name);
+
+  Future<void> updateNick(String nick) =>
+      _db.reference().child('users/${_fbUtil.currentUser.uid}/nick').set(nick);
 }
