@@ -1,4 +1,5 @@
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class PeopleCard extends StatefulWidget {
@@ -27,9 +28,14 @@ class _PeopleCardState extends State<PeopleCard> {
                       child: Column(
                         children: userList.data.map<Widget>((u) {
                               return ListTile(
-                                leading: Icon(Icons.account_circle),
+                                leading: ClipOval(
+                                    child: CachedNetworkImage(
+                                  width: 48,
+                                  imageUrl: u['profile_pic_url'] ?? '',
+                                )),
                                 title: Text(u['name'] ?? 'err'),
-                                trailing: Text(u['score'].toString() ?? "err"),
+                                trailing: Text(u['score'].toString() ?? 'err'),
+                                subtitle: Text(u['nick'] ?? 'defau'),
                               );
                             })?.toList() ??
                             [Placeholder()],
