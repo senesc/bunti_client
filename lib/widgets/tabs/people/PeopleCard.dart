@@ -28,11 +28,13 @@ class _PeopleCardState extends State<PeopleCard> {
                       child: Column(
                         children: userList.data.map<Widget>((u) {
                               return ListTile(
-                                leading: ClipOval(
-                                    child: CachedNetworkImage(
-                                  width: 48,
-                                  imageUrl: u['profile_pic_url'] ?? '',
-                                )),
+                                leading: u['profile_pic_url'] == null
+                                    ? Center(child: Icon(Icons.account_circle))
+                                    : ClipOval(
+                                        child: CachedNetworkImage(
+                                        width: 48,
+                                        imageUrl: u['profile_pic_url'],
+                                      )),
                                 title: Text(u['name'] ?? 'err'),
                                 trailing: Text(u['score'].toString() ?? 'err'),
                                 subtitle: Text(u['nick'] ?? 'defau'),
