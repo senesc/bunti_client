@@ -25,7 +25,7 @@ class _PeopleCardState extends State<PeopleCard> {
                   builder: (context, userList) {
                     return Container(
                       child: Column(
-                        children: userList.data?.map<Widget>((u) {
+                        children: userList.data.map<Widget>((u) {
                               return ListTile(
                                 leading: Icon(Icons.account_circle),
                                 title: Text(u['name'] ?? 'err'),

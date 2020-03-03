@@ -41,7 +41,7 @@ class UserUtil {
       Map<String, dynamic> data = Map<String, dynamic>.from(
           (await _db.reference().child('users').once()).value);
       _userIds = List<String>.from(data.keys.toList());
-      await data.forEach((k, v) async {
+      data.forEach((k, v) async {
         v['uid'] = k;
         v['name'] ??= 'default';
         v['score'] ??= -1;

@@ -34,7 +34,6 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  bool _loginOngoing = false;
   bool _needsLogin;
   bool _dontShowAgain = false;
   Future<bool> _loginProgress;
@@ -47,10 +46,7 @@ class _MainPageState extends State<MainPage> {
     Tab(text: 'Altro', icon: Icon(Icons.control_point_duplicate)),
   ];
 
-  String _proPicDownloadUrl = "";
-  set proPicUrl(String url) {
-    _proPicDownloadUrl = url;
-  }
+  String proPicUrl;
 
   @override
   void initState() {

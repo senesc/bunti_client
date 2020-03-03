@@ -36,7 +36,7 @@ class FirebaseUtil {
 
   Future<void> signIn(String email, String password) async {
     try {
-      AuthResult result = await _fbAuth.signInWithEmailAndPassword(
+      await _fbAuth.signInWithEmailAndPassword(
           email: email, password: password);
     } on PlatformException catch (e) {
       dev.log(e.code);
@@ -46,7 +46,7 @@ class FirebaseUtil {
 
   Future<void> signUp(String email, String password) async {
     try {
-      AuthResult result = await _fbAuth.createUserWithEmailAndPassword(
+      await _fbAuth.createUserWithEmailAndPassword(
           email: email, password: password);
     } on PlatformException catch (e) {
       dev.log(e.code);

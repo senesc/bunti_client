@@ -45,11 +45,6 @@ class _DebugActionsPageState extends State<DebugActionsPage> {
                 ),
               ],
             ),
-            FutureBuilder(
-              future: _fbUtil.storage.myPicUrl,
-              builder: (context, snapshot) =>
-                  snapshot.hasData ? Image.network(snapshot.data) : Container(),
-            ),
             Column(
               children: <Widget>[
                 Text('Cose di debug - non toccare pls'),

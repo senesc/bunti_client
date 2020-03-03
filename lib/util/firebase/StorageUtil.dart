@@ -38,6 +38,9 @@ class StorageUtil {
         .child('profilepics')
         .child(_fbUtil.currentUser.uid)
         .child('profilepic.jpeg');
+    if (f == null) {
+      return null;
+    }
     final StorageUploadTask uploadTask = ref.putFile(
       f,
       StorageMetadata(contentType: 'image/jpeg'),
@@ -57,8 +60,10 @@ class StorageUtil {
   }
 
   Future<String> getProfilePic([String uid]) async {
-    await initComplete;
     uid ??= _fbUtil.currentUser?.uid;
+    if (uid == null) {
+      return null;
+    }
     try {
       return await _fbStor
           .ref()
@@ -67,7 +72,7 @@ class StorageUtil {
           .child('profilepic_256x256.jpeg')
           .getDownloadURL();
     } catch (e) {
-      dev.log('PROFILEPIC_NOT_FOUND or not logged in');
+      dev.log('PROFILEPIC_NOT_FOUND');
       return null;
     }
   }
