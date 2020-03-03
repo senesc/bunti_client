@@ -11,22 +11,31 @@ class StorageUtil {
   final FirebaseStorage _fbStor = FirebaseStorage.instance;
   Future<bool> initComplete;
 
-  Future<String> myPicUrl;
+  String myPicUrl;
+  StreamController<String> _picEditController = StreamController<String>();
+  Stream<String> onPicEdit;
 
   StorageUtil(this._fbUtil) {
     initComplete = Future(() async {
       await _fbUtil.initComplete;
-      _fbUtil.onAuthStateChanged.listen((u) {
-        if (u != null) {
-          myPicUrl = getProfilePic();
-          return true;
-        }
-        return false;
-      });
+      onPicEdit = _picEditController.stream.asBroadcastStream();
       if (_fbUtil.currentUser != null) {
-        myPicUrl = getProfilePic();
+        myPicUrl = await getProfilePic();
+        dev.log(myPicUrl ?? 'null 1');
+        _picEditController.sink.add(myPicUrl);
         return true;
       }
+      _fbUtil.onAuthStateChanged.listen((u) async {
+        if (u != null) {
+          myPicUrl = await getProfilePic();
+          dev.log(myPicUrl ?? 'null 2');
+          _picEditController.sink.add(myPicUrl);
+          return true;
+        }
+        myPicUrl = null;
+        return false;
+      });
+      myPicUrl = null;
       return false;
     });
   }
@@ -48,12 +57,14 @@ class StorageUtil {
     await uploadTask.onComplete;
     await Future.delayed(Duration(seconds: 4));
     if (uploadTask.isSuccessful) {
-      return await _fbStor
+      String newUrl = await _fbStor
           .ref()
           .child('profilepics')
           .child(_fbUtil.currentUser.uid)
           .child('profilepic_256x256.jpeg')
           .getDownloadURL();
+      _picEditController.sink.add(newUrl);
+      return newUrl;
     } else {
       return null;
     }
