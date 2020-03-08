@@ -78,12 +78,6 @@ class _ProfilePageState extends State<ProfilePage> {
                   }
                   Navigator.pop(context);
                 }),
-            actions: <Widget>[
-              IconButton(
-                icon: Icon(Icons.settings),
-                onPressed: null,
-              )
-            ],
           ),
           body: FutureBuilder(
               future: Future.wait(
