@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
+import 'package:bunti_client/util/firebase/PrizeUtil.dart';
 import 'package:bunti_client/util/firebase/StorageUtil.dart';
 import 'package:bunti_client/util/firebase/UserUtil.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -15,6 +16,7 @@ class FirebaseUtil {
   final FirebaseAuth _fbAuth = FirebaseAuth.instance;
   UserUtil users;
   StorageUtil storage;
+  PrizeUtil prizes;
   final CloudFunctions _cFunc = CloudFunctions.instance;
   HttpsCallable _func;
 
@@ -25,6 +27,7 @@ class FirebaseUtil {
   FirebaseUtil() {
     users = UserUtil(this);
     storage = StorageUtil(this);
+    prizes = PrizeUtil(this);
     initComplete = Future(() async {
       currentUser = await _fbAuth.currentUser();
       onAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
