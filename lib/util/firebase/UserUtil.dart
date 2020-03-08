@@ -8,7 +8,6 @@ class UserUtil {
   final FirebaseDatabase _db = FirebaseDatabase.instance;
   Future<bool> initComplete;
 
-  List<String> _userIds;
   List<Map<dynamic, dynamic>> users;
   Stream<List<Map<dynamic, dynamic>>> _userStream;
   Stream<List<Map<dynamic, dynamic>>> get onUserUpdate {
@@ -27,20 +26,19 @@ class UserUtil {
       _fbUtil.onAuthStateChanged.listen((u) {
         initComplete = Future(() async {
           await _fbUtil.initComplete;
-          users = await getUsers();
+          users = await _getUsers();
           return true;
         });
       });
-      users = await getUsers();
+      users = await _getUsers();
       return _fbUtil.currentUser != null;
     });
   }
 
-  Future<List<Map<dynamic, dynamic>>> getUsers() async {
+  Future<List<Map<dynamic, dynamic>>> _getUsers() async {
     try {
-      Map<String, dynamic> data = Map<String, dynamic>.from(
+      Map<dynamic, dynamic> data = Map<dynamic, dynamic>.from(
           (await _db.reference().child('users').once()).value);
-      _userIds = List<String>.from(data.keys.toList());
       data.forEach((k, v) async {
         v['uid'] = k;
         v['name'] ??= 'default';
@@ -61,7 +59,6 @@ class UserUtil {
       String chUid = e.snapshot.key;
       Map<dynamic, dynamic> chUs =
           users.singleWhere((u) => u['uid'] == chUid, orElse: () {
-        _userIds.add(chUid);
         Map nu = e.snapshot.value;
         nu['uid'] = chUid;
         nu['name'] ??= 'default';
