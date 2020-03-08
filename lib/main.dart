@@ -7,6 +7,7 @@ import 'package:bunti_client/widgets/UpdateDialog.dart';
 import 'package:bunti_client/widgets/menus/Login.dart';
 import 'package:bunti_client/widgets/menus/Profile.dart';
 import 'package:bunti_client/widgets/tabs/DebugActions.dart';
+import 'package:bunti_client/widgets/tabs/home/Overview.dart';
 import 'package:bunti_client/widgets/tabs/people/People.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -140,7 +141,7 @@ class _MainPageState extends State<MainPage> {
             ),
             drawer: MyDrawer(),
             body: TabBarView(
-                children: [PeoplePage(), Placeholder(), DebugActionsPage()]),
+                children: [PeoplePage(), OverviewPage(), DebugActionsPage()]),
           ));
     }
     return SafeArea(
