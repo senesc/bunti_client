@@ -72,17 +72,19 @@ class FirebaseUtil {
   Future<int> getLatestBuildNumber() async {
     int ver = (await FirebaseDatabase.instance
             .reference()
-            .child('latest_version_buildnumber')
+            .child('config/latest_version_buildnumber')
             .once())
         .value;
-    dev.log(ver.toString());
     return ver;
   }
 
   Future<String> getLatestBuildName() async {
     return (await FirebaseDatabase.instance
             .reference()
-            .child('latest_version_name')
+            .child('config/latest_version_name')
+            .once())
+        .value;
+  }
             .once())
         .value;
   }
