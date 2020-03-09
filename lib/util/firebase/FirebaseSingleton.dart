@@ -21,16 +21,19 @@ class FirebaseUtil {
   Stream<FirebaseUser> onAuthStateChanged;
   Future<bool> initComplete;
   FirebaseUser currentUser;
+  Future<bool> enableEditPrizes;
 
   FirebaseUtil() {
+    onAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
     users = UserUtil(this);
     storage = StorageUtil(this);
     prizes = PrizeUtil(this);
+    enableEditPrizes = Future(() async {
+      return await getShowEditPrizes();
+    });
     initComplete = Future(() async {
       currentUser = await _fbAuth.currentUser();
-      onAuthStateChanged = _fbAuth.onAuthStateChanged.asBroadcastStream();
       onAuthStateChanged.listen((u) => currentUser = u);
-      _func = _cFunc.getHttpsCallable(functionName: 'createPrize');
       return true;
     });
   }
@@ -81,6 +84,11 @@ class FirebaseUtil {
             .once())
         .value;
   }
+
+  Future<bool> getShowEditPrizes() async {
+    return (await FirebaseDatabase.instance
+            .reference()
+            .child('config/enable_editprize_view')
             .once())
         .value;
   }

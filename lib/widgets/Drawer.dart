@@ -1,4 +1,5 @@
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:bunti_client/widgets/menus/Settings.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -11,20 +12,12 @@ class MyDrawer extends StatelessWidget {
         child: SafeArea(
       child: Column(
         children: <Widget>[
-          StreamBuilder<FirebaseUser>(
-              stream: _fbUtil.onAuthStateChanged,
-              initialData: null,
-              builder: (context, snapshot) {
-                return Container(
-                  height: 250,
-                  alignment: Alignment.bottomLeft,
-                  child: ListTile(
-                    leading: Icon(Icons.account_circle),
-                    title: Text(snapshot.data?.email ?? "work in progress"),
-                  ),
-                );
-              }),
-          ListTile(title: Text("Test"), leading: Icon(Icons.adb))
+          ListTile(
+            title: Text('Impostazioni'),
+            leading: Icon(Icons.settings),
+            onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (context) => SettingsPage())),
+          )
         ],
       ),
     ));
