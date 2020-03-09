@@ -21,14 +21,12 @@ class StorageUtil {
       onPicEdit = _picEditController.stream.asBroadcastStream();
       if (_fbUtil.currentUser != null) {
         myPicUrl = await getProfilePic();
-        dev.log(myPicUrl ?? 'null 1');
         _picEditController.sink.add(myPicUrl);
         return true;
       }
       _fbUtil.onAuthStateChanged.listen((u) async {
         if (u != null) {
           myPicUrl = await getProfilePic();
-          dev.log(myPicUrl ?? 'null 2');
           _picEditController.sink.add(myPicUrl);
           return true;
         }
