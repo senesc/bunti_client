@@ -17,8 +17,6 @@ class FirebaseUtil {
   UserUtil users;
   StorageUtil storage;
   PrizeUtil prizes;
-  final CloudFunctions _cFunc = CloudFunctions.instance;
-  HttpsCallable _func;
 
   Stream<FirebaseUser> onAuthStateChanged;
   Future<bool> initComplete;
@@ -66,8 +64,6 @@ class FirebaseUtil {
   Future<bool> isEmailVerified() async =>
       (await _fbAuth.currentUser())?.isEmailVerified;
 
-  Future<void> createPrize([dynamic data]) =>
-      _func.call({'name': 'marchetto', 'value': 32});
 
   Future<int> getLatestBuildNumber() async {
     int ver = (await FirebaseDatabase.instance

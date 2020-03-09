@@ -8,6 +8,9 @@ class PrizeUtil {
   final FirebaseUtil _fbUtil;
   final FirebaseDatabase _db = FirebaseDatabase.instance;
   Future<bool> initComplete;
+  StreamController<List<Map<dynamic, dynamic>>> _controller =
+      StreamController<List<Map<dynamic, dynamic>>>();
+  Stream<List<Map<dynamic, dynamic>>> onPrizeChange;
 
   List<Map<dynamic, dynamic>> prizes;
 
@@ -19,8 +22,11 @@ class PrizeUtil {
         prizes = await _getPrizes();
         //TODO do i need to add stream & streambuilder to refresh?
       });
-      return prizes != null ? true : false;
-    });
+    _createFunc = _cFunc.getHttpsCallable(functionName: 'createPrize');
+    _deleteFunc = _cFunc.getHttpsCallable(functionName: 'deletePrize');
+    _updateFunc = _cFunc.getHttpsCallable(functionName: 'updatePrize');
+  }
+
   }
 
   Future<List<Map<dynamic, dynamic>>> _getPrizes() async {
@@ -38,4 +44,8 @@ class PrizeUtil {
       return null;
     }
   }
+
+  Future<void> createPrize([dynamic data]) => _createFunc.call(data);
+  Future<void> deletePrize([dynamic data]) => _deleteFunc.call(data);
+  Future<void> updatePrize([dynamic data]) => _updateFunc.call(data);
 }
