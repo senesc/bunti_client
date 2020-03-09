@@ -50,7 +50,7 @@ class _DebugActionsPageState extends State<DebugActionsPage> {
                 Text('Cose di debug - non toccare pls'),
                 OutlineButton(
                     onPressed: () async {
-                      _fbUtil.createPrize();
+                      _fbUtil.prizes.createPrize();
                     },
                     child: Text("Create prize")),
               ],
