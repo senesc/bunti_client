@@ -1,6 +1,7 @@
 import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/PreferencesSingleton.dart';
+import 'package:bunti_client/util/Sqlite.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:bunti_client/widgets/Drawer.dart';
 import 'package:bunti_client/widgets/UpdateDialog.dart';
@@ -11,8 +12,9 @@ import 'package:bunti_client/widgets/tabs/home/Overview.dart';
 import 'package:bunti_client/widgets/tabs/people/People.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_phoenix/flutter_phoenix.dart';
 
-void main() => runApp(MyApp());
+void main() => runApp(Phoenix(child: MyApp()));
 
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
@@ -41,6 +43,7 @@ class _MainPageState extends State<MainPage> {
   Future<bool> _loginProgress;
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
   final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
+  final SqlSingleton _sql = SqlSingleton.instance;
 
   final List<Tab> _tabs = <Tab>[
     Tab(text: 'Rimasti', icon: Icon(Icons.people)),
@@ -111,7 +114,7 @@ class _MainPageState extends State<MainPage> {
                   },
                   child: StreamBuilder(
                     stream: _fbUtil.storage.onPicEdit,
-                    initialData: _fbUtil.storage.myPicUrl,
+                    initialData: _fbUtil.storage.myPicUrl ?? '',
                     builder: (context, snapshot) {
                       if (snapshot.hasData) {
                         return Padding(
@@ -119,7 +122,7 @@ class _MainPageState extends State<MainPage> {
                                 horizontal: 12, vertical: 4),
                             child: ClipOval(
                               child: CachedNetworkImage(
-                                imageUrl: proPicUrl,
+                                imageUrl: proPicUrl ?? '',
                                 height: 32,
                                 width: 32,
                                 useOldImageOnUrlChange: true,

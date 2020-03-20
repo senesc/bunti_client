@@ -26,12 +26,10 @@ class _ProfilePageState extends State<ProfilePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _fbUtil.users.initComplete;
-      _initialName = _fbUtil.users.users.singleWhere(
-              (u) => u['uid'] == _fbUtil.currentUser.uid)['name'] ??
-          'default';
-      _initialNick = _fbUtil.users.users.singleWhere(
-              (u) => u['uid'] == _fbUtil.currentUser.uid)['nick'] ??
-          'def';
+      _initialName =
+          _fbUtil.users.users[_fbUtil.currentUser.uid]['name'] ?? 'default';
+      _initialNick =
+          _fbUtil.users.users[_fbUtil.currentUser.uid]['nick'] ?? 'def';
       _tecName.text = _initialName;
       _tecNick.text = _initialNick;
     });

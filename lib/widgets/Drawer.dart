@@ -1,6 +1,5 @@
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:bunti_client/widgets/menus/Settings.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class MyDrawer extends StatelessWidget {
@@ -17,6 +16,11 @@ class MyDrawer extends StatelessWidget {
             leading: Icon(Icons.settings),
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (context) => SettingsPage())),
+          ),
+          ListTile(
+            title: Text('Log out'),
+            leading: Icon(Icons.exit_to_app),
+            onTap: () => _fbUtil.signOut(),
           )
         ],
       ),
