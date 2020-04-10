@@ -32,12 +32,6 @@ class _EditPrizeListState extends State<EditPrizeList> {
   }
 
   @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -111,6 +105,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
 
   @override
   void dispose() {
+    _subscription.cancel();
     super.dispose();
     _tecName.dispose();
     _tecPt.dispose();
@@ -250,7 +245,6 @@ class _EditPrizeListState extends State<EditPrizeList> {
       );*/
 
   void renamePrizeBottomSheet(BuildContext context, int i) {
-    //dev.log(_fbUtil.prizes.prizes.values.elementAt(i).toString());
     _tecName.text = _fbUtil.prizes.prizes.values.elementAt(i)['name'];
     _tecPt.text = _fbUtil.prizes.prizes.values.elementAt(i)['value'].toString();
     _tecCat.text = _fbUtil.prizes.prizes.values.elementAt(i)['category'];

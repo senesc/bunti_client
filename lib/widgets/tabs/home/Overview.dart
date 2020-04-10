@@ -4,6 +4,7 @@ import 'dart:developer' as dev;
 import 'package:bunti_client/util/Sqlite.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:flutter/material.dart';
+import 'package:vibration/vibration.dart';
 
 class OverviewPage extends StatefulWidget {
   @override
@@ -26,7 +27,10 @@ class _OverviewPageState extends State<OverviewPage>
   Widget build(BuildContext context) {
     return Scaffold(
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: null,
+          onPressed: () async {
+            _fbUtil.uploadSession(_sql.session);
+            Vibration.vibrate();
+          },
           label: Text('Chiudi'),
           icon: Icon(Icons.done),
         ),
@@ -34,7 +38,9 @@ class _OverviewPageState extends State<OverviewPage>
         persistentFooterButtons: <Widget>[
           IconButton(
             icon: Icon(Icons.settings_backup_restore),
-            onPressed: null,
+            onPressed: () => setState(() {
+              _sql.resetSession();
+            }),
             tooltip: 'Azzera tutto',
           )
         ],
@@ -61,53 +67,65 @@ class _OverviewPageState extends State<OverviewPage>
                               stream: _fbUtil.prizes.onPrizeChange,
                               initialData: _fbUtil.prizes.prizes,
                               builder: (context, prizeSn) {
-                                return TabBarView(
-                                  children: List<Widget>.generate(tabsNo, (uI) {
-                                    if (prizeSn.data?.length > 0) {
-                                      return ListView(
-                                        children: List<Widget>.generate(
-                                            prizeSn.data.length, (pI) {
-                                          return ListTile(
-                                            title: Text(prizeSn.data.values
-                                                    .elementAt(pI)['name'] ??
-                                                'err'),
-                                            subtitle: Text(prizeSn.data.values
-                                                    .elementAt(pI)['value']
-                                                    .toString() ??
-                                                'err'),
-                                            trailing: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.end,
-                                              children: <Widget>[
-                                                IconButton(
-                                                    icon: Icon(Icons.remove),
-                                                    onPressed: () =>
-                                                        setState(() {
-                                                          _sql.changeValueFromIndex(
-                                                              uI, pI, -1);
-                                                        })),
-                                                Text(
-                                                    getfffd(uI, pI).toString()),
-                                                IconButton(
-                                                    icon: Icon(Icons.add),
-                                                    onPressed: () =>
-                                                        setState(() {
-                                                          _sql.changeValueFromIndex(
-                                                              uI, pI, 1);
-                                                        }))
-                                              ],
-                                            ),
-                                          );
+                                return StreamBuilder<Map<dynamic, dynamic>>(
+                                    stream: _fbUtil.sessions.onOngoingChange,
+                                    initialData: Map(),
+                                    builder: (context, sessSn) {
+                                      return TabBarView(
+                                        children:
+                                            List<Widget>.generate(tabsNo, (uI) {
+                                          if ((prizeSn.data?.length ?? 0) > 0) {
+                                            return ListView(
+                                              children: List<Widget>.generate(
+                                                  prizeSn.data.length, (pI) {
+                                                return ListTile(
+                                                  title: Text(prizeSn
+                                                          .data.values
+                                                          .elementAt(
+                                                              pI)['name'] ??
+                                                      'err'),
+                                                  subtitle: Text(prizeSn
+                                                          .data.values
+                                                          .elementAt(
+                                                              pI)['value']
+                                                          .toString() ??
+                                                      'err'),
+                                                  trailing: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.end,
+                                                    children: <Widget>[
+                                                      IconButton(
+                                                          icon: Icon(
+                                                              Icons.remove),
+                                                          onPressed: () =>
+                                                              setState(() {
+                                                                _sql.changeValueFromIndex(
+                                                                    uI, pI, -1);
+                                                              })),
+                                                      Text(_safeGetCounter(uI,
+                                                          pI, prizeSn, sessSn)),
+                                                      IconButton(
+                                                          icon: Icon(Icons.add),
+                                                          onPressed: () =>
+                                                              setState(() {
+                                                                _sql.changeValueFromIndex(
+                                                                    uI, pI, 1);
+                                                              }))
+                                                    ],
+                                                  ),
+                                                );
+                                              }),
+                                            );
+                                          } else {
+                                            return Center(
+                                              child: Text('Nessun premio'),
+                                            );
+                                          }
                                         }),
                                       );
-                                    } else {
-                                      return Center(
-                                        child: Text('Nessun premio'),
-                                      );
-                                    }
-                                  }),
-                                );
+                                    });
                               }))
                     ],
                   ),
@@ -120,11 +138,21 @@ class _OverviewPageState extends State<OverviewPage>
             }));
   }
 
-  int getfffd(int uI, int pI) {
+  int _getCounter(int uI, int pI) {
     return _sql.session[_fbUtil.users.users.keys.elementAt(uI)] == null
         ? 0
         : _sql.session[_fbUtil.users.users.keys.elementAt(uI)]
                 [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
             0;
+  }
+
+  String _safeGetCounter(
+      int uI, int pI, AsyncSnapshot prizeSn, AsyncSnapshot sessSn) {
+    return (sessSn.data[_fbUtil.users.users.keys.elementAt(uI)] == null
+            ? 0
+            : sessSn.data[_fbUtil.users.users.keys.elementAt(uI)]
+                    [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
+                0)
+        .toString();
   }
 }

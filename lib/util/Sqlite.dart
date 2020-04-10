@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:core';
+import 'dart:developer' as dev;
+
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:sqflite/sqflite.dart';
 
 class SqlSingleton {
@@ -8,11 +13,13 @@ class SqlSingleton {
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
   Database _db;
+  FirebaseDatabase _fbDb = FirebaseDatabase.instance;
   Future<bool> initComplete;
 
-  Map<dynamic, dynamic> session = Map<dynamic, dynamic>();
+  Map<String, Map<String, dynamic>> session =
+      Map<String, Map<String, dynamic>>();
   SqlSingleton() {
-    initComplete = initDb();
+    //initComplete = initDb();
     _fbUtil.users.onUserAdd.listen((newU) {
       newU.forEach((uid, u) {
         session[uid] ??= Map();
@@ -23,6 +30,7 @@ class SqlSingleton {
   Future<bool> initDb() async {
     _db = await openDatabase('bunti.db',
         version: 1, onCreate: _onCreate, onOpen: _onOpen);
+    return true;
   }
 
   Future<void> _onCreate(Database db, int ver) async {
@@ -48,17 +56,24 @@ class SqlSingleton {
       newVal = 0;
     }
     newVal += value;
-    if (newEntry) {
-      if (newVal >= 0) {
-        session[uid][pid] = newVal;
-        await _db.insert('session', {'uid': uid, 'pid': pid, 'value': newVal});
-      }
-    } else {
-      if (newVal >= 0) {
-        session[uid][pid] = newVal;
-        await _db.update('session', {'value': newVal},
-            where: 'uid = ? AND pid = ?', whereArgs: [uid, pid]);
-      }
+    if (newVal >= 0) {
+      session[uid][pid] = newVal;
+      await _fbDb.reference().child('ongoing/${uid}').update({pid: newVal});
     }
+    dev.log("$uid/$pid/${newVal.toString()}");
+  }
+
+  Future<void> uploadSession() async {
+    _fbUtil.uploadSession(session);
+    resetSession();
+  }
+
+  void resetSession() {
+    //session = Map<String, Map<String, dynamic>>();
+    session = Map.fromIterables(
+        _fbUtil.users.users.keys.cast<String>(),
+        List.filled(_fbUtil.users.users.length, Map<String, dynamic>(),
+            growable: false));
+    _fbDb.reference().child('ongoing').remove();
   }
 }

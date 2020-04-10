@@ -51,13 +51,11 @@ class PrizeUtil {
   }
 
   List<Map<dynamic, dynamic>> _updateTransformer(Event e) {
-    dev.log('upd');
     prizes[e.snapshot.key] = e.snapshot.value;
     _mainController.sink.add(prizes);
   }
 
   void _addTransformer(Event e) {
-    dev.log('add');
     prizes[e.snapshot.key] = e.snapshot.value;
     prizes[e.snapshot.key]['name'] ??= 'default';
     prizes[e.snapshot.key]['category'] ??= 'default';

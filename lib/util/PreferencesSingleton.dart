@@ -10,7 +10,6 @@ class PreferencesUtil {
   Future<bool> initComplete;
   int lastVersion;
   int currentVersion;
-  List<String> _sessionKeys;
 
   SharedPreferences _prefs;
 
@@ -25,10 +24,6 @@ class PreferencesUtil {
     _setLastVersionNumber(currentVersion);
     return Future.value(true);
   }
-
-  Map<String, Map<String, dynamic>> getStoredSession() {}
-
-  void setStoredSession(String uid, String pid, int count) {}
 
   void _setLastVersionNumber(int ver) =>
       _prefs.setInt('last_version_number', ver);

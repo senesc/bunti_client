@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/firebase/PrizeUtil.dart';
+import 'package:bunti_client/util/firebase/SessionUtil.dart';
 import 'package:bunti_client/util/firebase/StorageUtil.dart';
 import 'package:bunti_client/util/firebase/UserUtil.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -14,9 +15,12 @@ class FirebaseUtil {
   static FirebaseUtil getInstance() => _instance;
 
   final FirebaseAuth _fbAuth = FirebaseAuth.instance;
+  final CloudFunctions _func = CloudFunctions.instance;
+  HttpsCallable _createSession;
   UserUtil users;
   StorageUtil storage;
   PrizeUtil prizes;
+  SessionUtil sessions;
 
   Stream<FirebaseUser> onAuthStateChanged;
   Future<bool> initComplete;
@@ -28,6 +32,8 @@ class FirebaseUtil {
     users = UserUtil(this);
     storage = StorageUtil(this);
     prizes = PrizeUtil(this);
+    sessions = SessionUtil(this);
+    _createSession = _func.getHttpsCallable(functionName: 'createSession');
     enableEditPrizes = Future(() async {
       return await getShowEditPrizes();
     });
@@ -67,7 +73,6 @@ class FirebaseUtil {
   Future<bool> isEmailVerified() async =>
       (await _fbAuth.currentUser())?.isEmailVerified;
 
-
   Future<int> getLatestBuildNumber() async {
     int ver = (await FirebaseDatabase.instance
             .reference()
@@ -91,5 +96,9 @@ class FirebaseUtil {
             .child('config/enable_editprize_view')
             .once())
         .value;
+  }
+
+  Future<void> uploadSession(dynamic session) async {
+    await _createSession.call(session);
   }
 }

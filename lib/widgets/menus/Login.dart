@@ -187,7 +187,6 @@ class _LoginPageState extends State<LoginPage> {
                             f.catchError((e) {
                               switch (e) {
                                 case 'ERROR_EMAIL_ALREADY_IN_USE':
-                                  dev.log('em used');
                                   _takenEmail = true;
                                   _fState.currentState.validate();
                                   break;

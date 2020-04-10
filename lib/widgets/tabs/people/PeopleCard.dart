@@ -29,7 +29,6 @@ class _PeopleCardState extends State<PeopleCard> {
                         children: List<Widget>.generate(
                                 userList.data.values.length, (i) {
                               return ListTile(
-                                isThreeLine: true,
                                 leading: userList.data.values
                                             .elementAt(i)['profile_pic_url'] ==
                                         null
