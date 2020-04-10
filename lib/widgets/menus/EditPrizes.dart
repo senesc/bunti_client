@@ -220,30 +220,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
       });
     });
   }
-
-  /*Widget buildDialog(int i) => AlertDialog(
-        title: Text("Vuoi eliminare ${_d.usersData[i]['name']}?"),
-        content: Text(
-            "Se elimini un giocatore non sarai più in grado di recuperare i suoi dati"),
-        actions: <Widget>[
-          FlatButton(
-            child: Text("No"),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-          FlatButton(
-            child: Text("Sì"),
-            onPressed: () {
-              setState(() {
-                _d.removeUser(_d.usersData[i]['id']);
-              });
-              Navigator.pop(context);
-            },
-          )
-        ],
-      );*/
-
+  
   void renamePrizeBottomSheet(BuildContext context, int i) {
     _tecName.text = _fbUtil.prizes.prizes.values.elementAt(i)['name'];
     _tecPt.text = _fbUtil.prizes.prizes.values.elementAt(i)['value'].toString();

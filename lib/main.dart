@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/PreferencesSingleton.dart';
@@ -11,6 +12,7 @@ import 'package:bunti_client/widgets/tabs/DebugActions.dart';
 import 'package:bunti_client/widgets/tabs/home/Overview.dart';
 import 'package:bunti_client/widgets/tabs/people/People.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
 
@@ -43,7 +45,6 @@ class _MainPageState extends State<MainPage> {
   Future<bool> _loginProgress;
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
   final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
-  final SqlSingleton _sql = SqlSingleton.instance;
 
   final List<Tab> _tabs = <Tab>[
     Tab(text: 'Rimasti', icon: Icon(Icons.people)),
@@ -52,11 +53,23 @@ class _MainPageState extends State<MainPage> {
   ];
 
   String proPicUrl;
+  StreamSubscription _userSub;
 
   @override
   void initState() {
     super.initState();
+
+    _userSub = _fbUtil.users.onUserChange.listen((users) {
+      if (users[_fbUtil.currentUser.uid]['profile_pic_url'] != proPicUrl) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          setState(() {
+            proPicUrl = users[_fbUtil.currentUser.uid]['profile_pic_url'];
+          });
+        });
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      //put everything outside this as singular postfcbk
       _fbUtil.initComplete.then((_) {
         setState(() {
           _needsLogin = _fbUtil.currentUser == null;
@@ -73,26 +86,24 @@ class _MainPageState extends State<MainPage> {
           }
         });
       });
-      _fbUtil.storage.initComplete.then((_) {
-        if (!_needsLogin) {
-          _fbUtil.storage.onPicEdit.listen((url) {
-            setState(() {
-              proPicUrl = url;
-            });
-          });
-        }
-      });
       _prefUtil.initComplete.then((_) async {
         if (_prefUtil.lastVersion < _prefUtil.currentVersion) {
           _dontShowAgain = false;
           _prefUtil.setDontShowAgain(false);
         }
         if (!_prefUtil.getDontShowAgain() &&
-            await _fbUtil.getLatestBuildNumber() > _prefUtil.currentVersion) {
-          _showUpdateDialog(await _fbUtil.getLatestBuildName());
+            await _fbUtil.getConfig('latest_version_buildnumber') >
+                _prefUtil.currentVersion) {
+          _showUpdateDialog(await _fbUtil.getConfig('latest_version_name'));
         }
       });
     });
+  }
+
+  @override
+  void dispose() {
+    _userSub.cancel();
+    super.dispose();
   }
 
   @override
@@ -108,38 +119,26 @@ class _MainPageState extends State<MainPage> {
               bottom: TabBar(tabs: _tabs),
               actions: <Widget>[
                 InkWell(
-                  onTap: () {
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (context) => ProfilePage()));
-                  },
-                  child: StreamBuilder(
-                    stream: _fbUtil.storage.onPicEdit,
-                    initialData: _fbUtil.storage.myPicUrl ?? '',
-                    builder: (context, snapshot) {
-                      if (snapshot.hasData) {
-                        return Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
-                            child: ClipOval(
-                              child: CachedNetworkImage(
-                                imageUrl: proPicUrl ?? '',
-                                height: 32,
-                                width: 32,
-                                useOldImageOnUrlChange: true,
-                                placeholder: (context, url) => IconButton(
-                                    icon: Icon(Icons.account_circle),
-                                    onPressed: null),
-                              ),
-                            ));
-                      } else {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Icon(Icons.account_circle),
-                        );
-                      }
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => ProfilePage()));
                     },
-                  ),
-                )
+                    child: Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        child: ClipOval(
+                          child: CachedNetworkImage(
+                            imageUrl: proPicUrl ?? '',
+                            height: 32,
+                            width: 32,
+                            useOldImageOnUrlChange: true,
+                            placeholder: (context, url) => IconButton(
+                                icon: Icon(Icons.account_circle),
+                                onPressed: null),
+                          ),
+                        )))
               ],
             ),
             drawer: MyDrawer(),

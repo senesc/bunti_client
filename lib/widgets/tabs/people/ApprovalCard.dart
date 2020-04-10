@@ -15,7 +15,7 @@ class _ApprovalCardState extends State<ApprovalCard> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Map<String, Map<dynamic, dynamic>>>(
-        stream: _fbUtil.sessions.onSessionEntryChange,
+        stream: _fbUtil.sessions.onSessionChange,
         initialData: _fbUtil.sessions.sessions,
         builder: (context, sessionSn) {
           if (sessionSn.data.length > 0) {
