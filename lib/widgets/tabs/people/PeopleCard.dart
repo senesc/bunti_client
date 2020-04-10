@@ -14,33 +14,44 @@ class _PeopleCardState extends State<PeopleCard> {
   Widget build(BuildContext context) {
     return FutureBuilder(
       future: _fbUtil.users.initComplete,
-      builder: (context, snapshot) {
-        if (snapshot.hasData) {
+      builder: (context, initCompl) {
+        if (initCompl.hasData) {
           return Card(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: StreamBuilder<List<Map<dynamic, dynamic>>>(
-                  stream: _fbUtil.users.onUserUpdate,
+              child: StreamBuilder<Map<dynamic, dynamic>>(
+                  stream: _fbUtil.users.onUserChange,
                   initialData: _fbUtil.users.users,
                   builder: (context, userList) {
                     return Container(
                       child: Column(
-                        children: userList.data.map<Widget>((u) {
+                        children: List<Widget>.generate(
+                                userList.data.values.length, (i) {
                               return ListTile(
-                                leading: u['profile_pic_url'] == null
+                                leading: userList.data.values
+                                            .elementAt(i)['profile_pic_url'] ==
+                                        null
                                     ? Icon(Icons.account_circle)
                                     : ClipOval(
                                         child: CachedNetworkImage(
                                         width: 48,
                                         height: 48,
-                                        imageUrl: u['profile_pic_url'],
+                                        imageUrl: userList.data.values
+                                            .elementAt(i)['profile_pic_url'],
                                       )),
-                                title: Text(u['name'] ?? 'err'),
-                                trailing: Text(u['score'].toString() ?? 'err'),
-                                subtitle: Text(u['nick'] ?? 'defau'),
+                                title: Text(
+                                    userList.data.values.elementAt(i)['name'] ??
+                                        'err'),
+                                trailing: Text(userList.data.values
+                                        .elementAt(i)['score']
+                                        .toString() ??
+                                    'err'),
+                                subtitle: Text(
+                                    userList.data.values.elementAt(i)['nick'] ??
+                                        'defau'),
                               );
-                            })?.toList() ??
+                            }) ??
                             [Placeholder()],
                       ),
                     );

@@ -10,17 +10,21 @@ class PrizeUtil {
   final FirebaseDatabase _db = FirebaseDatabase.instance;
   final CloudFunctions _cFunc = CloudFunctions.instance;
   Future<bool> initComplete;
-  StreamController<List<Map<dynamic, dynamic>>> _controller =
-      StreamController<List<Map<dynamic, dynamic>>>();
-  Stream<List<Map<dynamic, dynamic>>> onPrizeChange;
+  StreamController<Map<dynamic, dynamic>> _mainController =
+      StreamController<Map<dynamic, dynamic>>();
+  StreamController<Map<dynamic, dynamic>> _addController =
+      StreamController<Map<dynamic, dynamic>>();
+  StreamController<Map<dynamic, dynamic>> _deleteController =
+      StreamController<Map<dynamic, dynamic>>();
+  Stream<Map<dynamic, dynamic>> onPrizeChange;
   HttpsCallable _createFunc;
   HttpsCallable _deleteFunc;
   HttpsCallable _updateFunc;
 
-  List<Map<dynamic, dynamic>> prizes = List<Map<dynamic, dynamic>>();
+  Map<dynamic, dynamic> prizes = Map<dynamic, dynamic>();
 
   PrizeUtil(this._fbUtil) {
-    onPrizeChange = _controller.stream.asBroadcastStream();
+    onPrizeChange = _mainController.stream.asBroadcastStream();
 
     initComplete = Future(() async {
       await _fbUtil.initComplete;
@@ -47,28 +51,23 @@ class PrizeUtil {
   }
 
   List<Map<dynamic, dynamic>> _updateTransformer(Event e) {
-    dev.log('upd');
-    Map<dynamic, dynamic> changedUser =
-        prizes.singleWhere((p) => p['id'] == e.snapshot.key);
-    changedUser.addAll(e.snapshot.value);
-    _controller.sink.add(prizes);
+    prizes[e.snapshot.key] = e.snapshot.value;
+    _mainController.sink.add(prizes);
   }
 
   void _addTransformer(Event e) {
-    dev.log('add');
-    Map<dynamic, dynamic> newPrize =
-        Map<dynamic, dynamic>.from(e.snapshot.value);
-    newPrize['id'] = e.snapshot.key;
-    newPrize['name'] ??= 'default';
-    newPrize['category'] ??= 'default';
-    newPrize['value'] ??= -1;
-    prizes.add(newPrize);
-    _controller.sink.add(prizes);
+    prizes[e.snapshot.key] = e.snapshot.value;
+    prizes[e.snapshot.key]['name'] ??= 'default';
+    prizes[e.snapshot.key]['category'] ??= 'default';
+    prizes[e.snapshot.key]['value'] ??= -1;
+    _addController.sink.add({e.snapshot.key: e.snapshot.value});
+    _mainController.sink.add(prizes);
   }
 
   List<Map<dynamic, dynamic>> _deleteTransformer(Event e) {
-    prizes.removeWhere((p) => p['id'] == e.snapshot.key);
-    _controller.sink.add(prizes);
+    prizes.remove(e.snapshot.key);
+    _deleteController.sink.add({e.snapshot.key: e.snapshot.value});
+    _mainController.sink.add(prizes);
   }
 
   Future<void> createPrize([dynamic data]) => _createFunc.call(data);

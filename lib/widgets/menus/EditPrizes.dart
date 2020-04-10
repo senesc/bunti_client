@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:developer' as dev;
+
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:flutter/material.dart';
 
@@ -14,21 +17,37 @@ class _EditPrizeListState extends State<EditPrizeList> {
   bool _showLPI = false;
   GlobalKey<FormState> _fKey = GlobalKey<FormState>();
   FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
+  StreamSubscription _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = _fbUtil.prizes.onPrizeChange.listen((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() {
+          _showLPI = false;
+        });
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-          title: Text("Gestisci premi"),
-          bottom: PreferredSize(
-              child: _showLPI ? LinearProgressIndicator() : Container(),
-              preferredSize: Size.fromHeight(6))),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: Text("Gestisci premi"),
+        bottom: _showLPI
+            ? PreferredSize(
+                child: LinearProgressIndicator(),
+                preferredSize: Size.fromHeight(6))
+            : null,
+      ),
       floatingActionButton: _showFab
           ? Builder(
               builder: (context) => FloatingActionButton(
@@ -41,25 +60,25 @@ class _EditPrizeListState extends State<EditPrizeList> {
                     },
                   ))
           : null,
-      body: StreamBuilder<List<Map<dynamic, dynamic>>>(
+      body: StreamBuilder<Map<dynamic, dynamic>>(
         stream: _fbUtil.prizes.onPrizeChange,
         initialData: _fbUtil.prizes.prizes,
         builder: (context, prizeSn) {
           return ListView(
-            children: List.generate(prizeSn.data.length, (i) {
+            children: List<Widget>.generate(prizeSn.data.length, (i) {
               return ListTile(
-                title: Text(prizeSn.data[i]['name'] ?? 'err'),
-                subtitle: Text(prizeSn.data[i]['category'] ?? 'err'),
-                leading: Text(prizeSn.data[i]['value'].toString() ?? 'err'),
+                title: Text(prizeSn.data.values.elementAt(i)['name'] ?? 'err'),
+                subtitle:
+                    Text(prizeSn.data.values.elementAt(i)['category'] ?? 'err'),
+                leading: Text(
+                    prizeSn.data.values.elementAt(i)['value'].toString() ??
+                        'err'),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     IconButton(
                         icon: Icon(Icons.edit),
                         onPressed: () {
-                          setState(() {
-                            _showLPI = true;
-                          });
                           renamePrizeBottomSheet(context, i);
                         }),
                     IconButton(
@@ -68,11 +87,11 @@ class _EditPrizeListState extends State<EditPrizeList> {
                           setState(() {
                             _showLPI = true;
                           });
-                          _fbUtil.prizes
-                              .deletePrize({'id': prizeSn.data[i]['id']}).then(
-                                  (_) => setState(() {
-                                        _showLPI = false;
-                                      }));
+                          _fbUtil.prizes.deletePrize({
+                            'id': prizeSn.data.keys.elementAt(i)
+                          }).then((_) => setState(() {
+                                _showLPI = false;
+                              }));
                         })
                   ],
                 ),
@@ -86,6 +105,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
 
   @override
   void dispose() {
+    _subscription.cancel();
     super.dispose();
     _tecName.dispose();
     _tecPt.dispose();
@@ -225,9 +245,9 @@ class _EditPrizeListState extends State<EditPrizeList> {
       );*/
 
   void renamePrizeBottomSheet(BuildContext context, int i) {
-    _tecName.text = _fbUtil.prizes.prizes[i]['name'];
-    _tecPt.text = _fbUtil.prizes.prizes[i]['value'].toString();
-    _tecCat.text = _fbUtil.prizes.prizes[i]['category'];
+    _tecName.text = _fbUtil.prizes.prizes.values.elementAt(i)['name'];
+    _tecPt.text = _fbUtil.prizes.prizes.values.elementAt(i)['value'].toString();
+    _tecCat.text = _fbUtil.prizes.prizes.values.elementAt(i)['category'];
     setState(() {
       _showFab = false;
     });
@@ -302,11 +322,14 @@ class _EditPrizeListState extends State<EditPrizeList> {
                   onPressed: () {
                     if (_tecName.text.isNotEmpty) {
                       _fbUtil.prizes.updatePrize({
-                        _fbUtil.prizes.prizes[i]['id']: {
+                        _fbUtil.prizes.prizes.keys.elementAt(i): {
                           'name': _tecName.text,
                           'value': int.parse(_tecPt.text),
                           'category': _tecCat.text
                         }
+                      });
+                      setState(() {
+                        _showLPI = true;
                       });
                       Navigator.pop(context);
                     }
