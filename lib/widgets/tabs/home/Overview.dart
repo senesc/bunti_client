@@ -14,7 +14,6 @@ class OverviewPage extends StatefulWidget {
 class _OverviewPageState extends State<OverviewPage>
     with SingleTickerProviderStateMixin {
   FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
-  SqlSingleton _sql = SqlSingleton.instance;
 
   int tabsNo;
 
@@ -28,7 +27,7 @@ class _OverviewPageState extends State<OverviewPage>
     return Scaffold(
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
-            _fbUtil.uploadSession(_sql.session);
+            _fbUtil.sessions.uploadSession();
             Vibration.vibrate();
           },
           label: Text('Chiudi'),
@@ -39,7 +38,7 @@ class _OverviewPageState extends State<OverviewPage>
           IconButton(
             icon: Icon(Icons.settings_backup_restore),
             onPressed: () => setState(() {
-              _sql.resetSession();
+              _fbUtil.sessions.resetServerSession();
             }),
             tooltip: 'Azzera tutto',
           )
@@ -101,8 +100,11 @@ class _OverviewPageState extends State<OverviewPage>
                                                               Icons.remove),
                                                           onPressed: () =>
                                                               setState(() {
-                                                                _sql.changeValueFromIndex(
-                                                                    uI, pI, -1);
+                                                                _fbUtil.sessions
+                                                                    .changeOngoingFromIndex(
+                                                                        uI,
+                                                                        pI,
+                                                                        -1);
                                                               })),
                                                       Text(_safeGetCounter(uI,
                                                           pI, prizeSn, sessSn)),
@@ -110,8 +112,11 @@ class _OverviewPageState extends State<OverviewPage>
                                                           icon: Icon(Icons.add),
                                                           onPressed: () =>
                                                               setState(() {
-                                                                _sql.changeValueFromIndex(
-                                                                    uI, pI, 1);
+                                                                _fbUtil.sessions
+                                                                    .changeOngoingFromIndex(
+                                                                        uI,
+                                                                        pI,
+                                                                        1);
                                                               }))
                                                     ],
                                                   ),
@@ -139,9 +144,10 @@ class _OverviewPageState extends State<OverviewPage>
   }
 
   int _getCounter(int uI, int pI) {
-    return _sql.session[_fbUtil.users.users.keys.elementAt(uI)] == null
+    return _fbUtil.sessions.sessions[_fbUtil.users.users.keys.elementAt(uI)] ==
+            null
         ? 0
-        : _sql.session[_fbUtil.users.users.keys.elementAt(uI)]
+        : _fbUtil.sessions.sessions[_fbUtil.users.users.keys.elementAt(uI)]
                 [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
             0;
   }

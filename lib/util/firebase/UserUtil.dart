@@ -1,69 +1,95 @@
 import 'dart:async';
 import 'dart:developer' as dev;
+import 'dart:io';
 
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 class UserUtil {
   final FirebaseUtil _fbUtil;
-  final FirebaseDatabase _db = FirebaseDatabase.instance;
-  Future<bool> initComplete;
+  final FirebaseDatabase _fbDb = FirebaseDatabase.instance;
+  final FirebaseStorage _fbStor = FirebaseStorage.instance;
 
-  StreamController<Map<dynamic, dynamic>> _mainController =
+  StreamController<Map<dynamic, dynamic>> _userController =
       StreamController<Map<dynamic, dynamic>>();
   Stream<Map<dynamic, dynamic>> onUserChange;
-  StreamController<Map<dynamic, dynamic>> _addController =
-      StreamController<Map<dynamic, dynamic>>();
-  Stream<Map<dynamic, dynamic>> onUserAdd;
-  StreamController<Map<dynamic, dynamic>> _updateController =
-      StreamController<Map<dynamic, dynamic>>();
-  Stream<Map<dynamic, dynamic>> onUserUpdate;
 
   Map<dynamic, dynamic> users = Map();
 
   UserUtil(this._fbUtil) {
-    onUserChange = _mainController.stream.asBroadcastStream();
-    onUserUpdate = _updateController.stream.asBroadcastStream();
-    onUserAdd = _addController.stream.asBroadcastStream();
+    onUserChange = _userController.stream.asBroadcastStream();
 
-    _db
-        .reference()
-        .child('users')
-        .onChildAdded
-        .listen((e) => _updateTransformer(e, true));
-    _db
-        .reference()
-        .child('users')
-        .onChildChanged
-        .listen((e) => _updateTransformer(e, false));
-
-    initComplete = Future(() async {
-      //TODO remove but carefully
-      await _fbUtil.initComplete;
-      return true;
-    });
+    _fbDb.reference().child('users')
+      ..onChildAdded.listen((e) => _updateTransformer(e))
+      ..onChildChanged.listen((e) => _updateTransformer(e));
   }
 
-  Future<void> updateName(String name) =>
-      _db.reference().child('users/${_fbUtil.currentUser.uid}/name').set(name);
-  Future<void> updateNick(String nick) =>
-      _db.reference().child('users/${_fbUtil.currentUser.uid}/nick').set(nick);
+  Future<void> updateName(String name) => _fbDb
+      .reference()
+      .child('users/${_fbUtil.currentUser.uid}/name')
+      .set(name);
+  Future<void> updateNick(String nick) => _fbDb
+      .reference()
+      .child('users/${_fbUtil.currentUser.uid}/nick')
+      .set(nick);
 
-  void _updateTransformer(Event e, bool isNew) async {
-    if (!isNew) {
-      var pic = users[e.snapshot.key]['profile_pic_url'];
-      users[e.snapshot.key] = e.snapshot.value;
-      users[e.snapshot.key]['profile_pic_url'] = pic;
-    } else {
-      users[e.snapshot.key] = e.snapshot.value;
+  Future<String> uploadProfilePic([File f]) async {
+    f ??= await FilePicker.getFile();
+    final StorageReference ref = _fbStor
+        .ref()
+        .child('profilepics')
+        .child(_fbUtil.currentUser.uid)
+        .child('profilepic.jpeg');
+    if (f == null) {
+      return null;
     }
-    if (isNew) {
-      users[e.snapshot.key]['profile_pic_url'] =
-          await _fbUtil.storage.getProfilePic(e.snapshot.key);
-      _addController.sink.add({e.snapshot.key: e.snapshot.value});
+    final StorageUploadTask uploadTask = ref.putFile(
+      f,
+      StorageMetadata(contentType: 'image/jpeg'),
+    );
+    await uploadTask.onComplete;
+    await Future.delayed(Duration(seconds: 4));
+    if (uploadTask.isSuccessful) {
+      String newUrl = await _fbStor
+          .ref()
+          .child('profilepics')
+          .child(_fbUtil.currentUser.uid)
+          .child('profilepic_256x256.jpeg')
+          .getDownloadURL();
+      _fbDb
+          .reference()
+          .child('users/${_fbUtil.currentUser.uid}/last_propic_edit')
+          .set(DateTime.now().millisecondsSinceEpoch);
+      return newUrl;
     } else {
-      _updateController.sink.add({e.snapshot.key: e.snapshot.value});
+      return null;
     }
-    _mainController.sink.add(users);
+  }
+
+  Future<String> _getProfilePic([String uid]) async {
+    uid ??= _fbUtil.currentUser?.uid;
+    if (uid == null) {
+      return null;
+    }
+    try {
+      return await _fbStor
+          .ref()
+          .child('profilepics')
+          .child(uid)
+          .child('profilepic_256x256.jpeg')
+          .getDownloadURL();
+    } catch (e) {
+      dev.log('PROFILEPIC_NOT_FOUND');
+      return null;
+    }
+  }
+
+  Future<void> _updateTransformer(Event e) async {
+    users[e.snapshot.key] = e.snapshot.value;
+    users[e.snapshot.key]['profile_pic_url'] =
+        await _getProfilePic(e.snapshot.key);
+    _userController.sink.add(users);
   }
 }

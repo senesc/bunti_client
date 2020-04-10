@@ -2,87 +2,77 @@ import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
 
 class SessionUtil {
   final FirebaseUtil _fbUtil;
   final FirebaseDatabase _fbDb = FirebaseDatabase.instance;
+  final CloudFunctions _func = CloudFunctions.instance;
+
+  HttpsCallable _createSession;
 
   Map<String, Map<dynamic, dynamic>> sessions =
       Map<String, Map<dynamic, dynamic>>();
   Map<String, Map<dynamic, dynamic>> ongoingSession =
       Map<String, Map<dynamic, dynamic>>();
 
-  StreamController<Map<String, Map<dynamic, dynamic>>> _mainController =
+  StreamController<Map<String, Map<dynamic, dynamic>>> _sessionsController =
       StreamController<Map<String, Map<dynamic, dynamic>>>();
-  Stream<Map<String, Map<dynamic, dynamic>>> onSessionEntryChange;
-  StreamController<Map<String, Map<dynamic, dynamic>>> _addController =
-      StreamController<Map<String, Map<dynamic, dynamic>>>();
-  Stream<Map<String, Map<dynamic, dynamic>>> onSessionEntryAdd;
-  StreamController<Map<String, Map<dynamic, dynamic>>> _updateController =
-      StreamController<Map<String, Map<dynamic, dynamic>>>();
-  Stream<Map<String, Map<dynamic, dynamic>>> onUserUpdate;
-  StreamController<Map<String, Map<dynamic, dynamic>>> _mainOngoingController =
+  Stream<Map<String, Map<dynamic, dynamic>>> onSessionChange;
+
+  StreamController<Map<String, Map<dynamic, dynamic>>> _ongoingController =
       StreamController<Map<String, Map<dynamic, dynamic>>>();
   Stream<Map<String, Map<dynamic, dynamic>>> onOngoingChange;
 
   SessionUtil(this._fbUtil) {
-    onSessionEntryChange = _mainController.stream.asBroadcastStream();
-    onSessionEntryAdd = _addController.stream.asBroadcastStream();
-    onUserUpdate = _updateController.stream.asBroadcastStream();
-    onOngoingChange = _mainOngoingController.stream.asBroadcastStream();
+    onSessionChange = _sessionsController.stream.asBroadcastStream();
+    onOngoingChange = _ongoingController.stream.asBroadcastStream();
 
-    _fbDb
-        .reference()
-        .child('sessions')
-        .onChildAdded
-        .listen((e) => _updateTransformer(e, true));
-    _fbDb
-        .reference()
-        .child('sessions')
-        .onChildChanged
-        .listen((e) => _updateTransformer(e, false));
+    _createSession = _func.getHttpsCallable(functionName: 'createSession');
 
-    _fbDb
-        .reference()
-        .child('ongoing')
-        .onChildAdded
-        .listen((e) => _ongoingUpdateTransformer(e, true));
-    _fbDb
-        .reference()
-        .child('ongoing')
-        .onChildChanged
-        .listen((e) => _ongoingUpdateTransformer(e, false));
+    _fbDb.reference().child('sessions')
+      ..onChildAdded.listen((e) => _updateTransformer(e))
+      ..onChildChanged.listen((e) => _updateTransformer(e));
+
+    _fbDb.reference().child('ongoing')
+      ..onChildAdded.listen((e) => _ongoingUpdateTransformer(e))
+      ..onChildChanged.listen((e) => _ongoingUpdateTransformer(e));
   }
 
-  void _updateTransformer(Event e, bool isNew) {
+  void _updateTransformer(Event e) {
     sessions[e.snapshot.key.toString()] = e.snapshot.value;
-    isNew
-        ? _addController.sink.add({e.snapshot.key: e.snapshot.value})
-        : _updateController.sink.add({e.snapshot.key: e.snapshot.value});
-    dev.log('sess: $isNew ${e.snapshot.key} ${e.snapshot.value}');
-    _mainController.sink.add(sessions);
+    _sessionsController.sink.add(sessions);
   }
 
-  void _ongoingUpdateTransformer(Event e, bool isNew) {
+  void _ongoingUpdateTransformer(Event e) {
     ongoingSession[e.snapshot.key.toString()] = e.snapshot.value;
-    dev.log('ongoing: $isNew ${e.snapshot.key} ${e.snapshot.value}');
-    _mainOngoingController.sink.add(ongoingSession);
+    _ongoingController.sink.add(ongoingSession);
   }
 
   Future<void> changeOngoingFromIndex(int uI, int pI, int value) async {
     var uid = _fbUtil.users.users.keys.elementAt(uI);
     var pid = _fbUtil.prizes.prizes.keys.elementAt(pI);
-    int newVal = ongoingSession.containsKey(uid) ? ongoingSession[uid][pid] : 0;
+    int newVal;
+    if (!ongoingSession.containsKey(uid)) {
+      ongoingSession[uid] = Map();
+      newVal = 0;
+    }
+    newVal ??= (ongoingSession[uid][pid] ?? 0);
+    newVal += value;
     if (newVal >= 0) {
       await _fbDb.reference().child('ongoing/${uid}').update({pid: newVal});
     }
   }
 
-  Future<void> setApproval(String sid, bool value) {
-    return _fbDb
-        .reference()
-        .child('sessions/$sid/approval/${_fbUtil.currentUser.uid}')
-        .set(value);
-  }
+  Future<void> setApproval(String sid, bool value) => _fbDb
+      .reference()
+      .child('sessions/$sid/approval/${_fbUtil.currentUser.uid}')
+      .set(value);
+
+  Future<void> uploadSession([dynamic session]) async =>
+      _createSession.call(session);
+
+  Future<void> resetServerSession() async =>
+      _fbDb.reference().child('ongoing').remove();
 }
