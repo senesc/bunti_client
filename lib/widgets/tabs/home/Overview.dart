@@ -3,6 +3,7 @@ import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/Sqlite.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:bunti_client/widgets/ConfirmDialog.dart';
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
@@ -18,11 +19,6 @@ class _OverviewPageState extends State<OverviewPage>
   int tabsNo;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
         floatingActionButton: FloatingActionButton.extended(
@@ -33,16 +29,7 @@ class _OverviewPageState extends State<OverviewPage>
           label: Text('Chiudi'),
           icon: Icon(Icons.done),
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        persistentFooterButtons: <Widget>[
-          IconButton(
-            icon: Icon(Icons.settings_backup_restore),
-            onPressed: () => setState(() {
-              _fbUtil.sessions.resetServerSession();
-            }),
-            tooltip: 'Azzera tutto',
-          )
-        ],
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         body: StreamBuilder(
             stream: _fbUtil.users.onUserChange,
             initialData: _fbUtil.users.users,
