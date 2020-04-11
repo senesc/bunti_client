@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/PreferencesSingleton.dart';
-import 'package:bunti_client/util/Sqlite.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:bunti_client/widgets/Drawer.dart';
 import 'package:bunti_client/widgets/UpdateDialog.dart';

@@ -37,7 +37,8 @@ class SessionUtil {
 
     _fbDb.reference().child('ongoing')
       ..onChildAdded.listen((e) => _ongoingUpdateTransformer(e))
-      ..onChildChanged.listen((e) => _ongoingUpdateTransformer(e));
+      ..onChildChanged.listen((e) => _ongoingUpdateTransformer(e))
+      ..onChildRemoved.listen((e) => _ongoingResetTransformer(e));
   }
 
   void _updateTransformer(Event e) {
@@ -47,6 +48,11 @@ class SessionUtil {
 
   void _ongoingUpdateTransformer(Event e) {
     ongoingSession[e.snapshot.key.toString()] = e.snapshot.value;
+    _ongoingController.sink.add(ongoingSession);
+  }
+
+  void _ongoingResetTransformer(Event e) {
+    ongoingSession = Map();
     _ongoingController.sink.add(ongoingSession);
   }
 

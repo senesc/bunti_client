@@ -3,7 +3,6 @@ import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/firebase/PrizeUtil.dart';
 import 'package:bunti_client/util/firebase/SessionUtil.dart';
-import 'package:bunti_client/util/firebase/StorageUtil.dart';
 import 'package:bunti_client/util/firebase/UserUtil.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
