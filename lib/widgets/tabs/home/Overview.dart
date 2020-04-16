@@ -63,8 +63,12 @@ class _OverviewPageState extends State<OverviewPage>
                                         children:
                                             List<Widget>.generate(tabsNo, (uI) {
                                           if ((prizeSn.data?.length ?? 0) > 0) {
-                                            return displayPrize(
-                                                uI, prizeSn, sessSn);
+                                            return ListView(
+                                              children: List<Widget>.generate(
+                                                  prizeSn.data.length,
+                                                  (pI) => displayPrize(
+                                                      uI, pI, prizeSn, sessSn)),
+                                            );
                                           } else {
                                             return Center(
                                               child: Text('Nessun premio'),
@@ -104,11 +108,12 @@ class _OverviewPageState extends State<OverviewPage>
         .toString();
   }
 
-  Widget displayPrize(int uI, AsyncSnapshot<Map<dynamic, dynamic>> prizeSn,
+  Widget displayPrize(
+      int uI,
+      int pI,
+      AsyncSnapshot<Map<dynamic, dynamic>> prizeSn,
       AsyncSnapshot<Map<dynamic, dynamic>> sessSn) {
-    return ListView(
-      children: List<Widget>.generate(prizeSn.data.length, (pI) {
-        return ListTile(
+    return  ListTile(
           title: Text(prizeSn.data.values.elementAt(pI)['name'] ?? 'err'),
           subtitle: Text(
               "${prizeSn.data.values.elementAt(pI)['value'].toString()} ${prizeSn.data.values.elementAt(pI)['value'] == 1 ? "punto" : "punti"}" ??
@@ -133,7 +138,5 @@ class _OverviewPageState extends State<OverviewPage>
             ],
           ),
         );
-      }),
-    );
   }
 }
