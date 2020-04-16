@@ -104,6 +104,7 @@ class _ApprovalCardState extends State<ApprovalCard> {
                       ..insert(
                           0,
                           AppBar(
+                            backgroundColor: Colors.blue[800],
                             automaticallyImplyLeading: false,
                             centerTitle: true,
                             elevation: 0,

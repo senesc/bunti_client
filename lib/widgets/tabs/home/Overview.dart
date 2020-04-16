@@ -28,6 +28,7 @@ class _OverviewPageState extends State<OverviewPage>
           },
           label: Text('Chiudi'),
           icon: Icon(Icons.done),
+          backgroundColor: Colors.amber[600],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         body: StreamBuilder(
@@ -41,6 +42,7 @@ class _OverviewPageState extends State<OverviewPage>
                     children: <Widget>[
                       TabBar(
                         labelColor: Colors.black,
+                        indicatorColor: Colors.amber[600],
                         indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
                         tabs: List<Tab>.generate(
                             userSn.data.length,
@@ -61,55 +63,8 @@ class _OverviewPageState extends State<OverviewPage>
                                         children:
                                             List<Widget>.generate(tabsNo, (uI) {
                                           if ((prizeSn.data?.length ?? 0) > 0) {
-                                            return ListView(
-                                              children: List<Widget>.generate(
-                                                  prizeSn.data.length, (pI) {
-                                                return ListTile(
-                                                  title: Text(prizeSn
-                                                          .data.values
-                                                          .elementAt(
-                                                              pI)['name'] ??
-                                                      'err'),
-                                                  subtitle: Text(prizeSn
-                                                          .data.values
-                                                          .elementAt(
-                                                              pI)['value']
-                                                          .toString() ??
-                                                      'err'),
-                                                  trailing: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.end,
-                                                    children: <Widget>[
-                                                      IconButton(
-                                                          icon: Icon(
-                                                              Icons.remove),
-                                                          onPressed: () =>
-                                                              setState(() {
-                                                                _fbUtil.sessions
-                                                                    .changeOngoingFromIndex(
-                                                                        uI,
-                                                                        pI,
-                                                                        -1);
-                                                              })),
-                                                      Text(_safeGetCounter(uI,
-                                                          pI, prizeSn, sessSn)),
-                                                      IconButton(
-                                                          icon: Icon(Icons.add),
-                                                          onPressed: () =>
-                                                              setState(() {
-                                                                _fbUtil.sessions
-                                                                    .changeOngoingFromIndex(
-                                                                        uI,
-                                                                        pI,
-                                                                        1);
-                                                              }))
-                                                    ],
-                                                  ),
-                                                );
-                                              }),
-                                            );
+                                            return displayPrize(
+                                                uI, prizeSn, sessSn);
                                           } else {
                                             return Center(
                                               child: Text('Nessun premio'),
@@ -147,5 +102,38 @@ class _OverviewPageState extends State<OverviewPage>
                     [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
                 0)
         .toString();
+  }
+
+  Widget displayPrize(int uI, AsyncSnapshot<Map<dynamic, dynamic>> prizeSn,
+      AsyncSnapshot<Map<dynamic, dynamic>> sessSn) {
+    return ListView(
+      children: List<Widget>.generate(prizeSn.data.length, (pI) {
+        return ListTile(
+          title: Text(prizeSn.data.values.elementAt(pI)['name'] ?? 'err'),
+          subtitle: Text(
+              "${prizeSn.data.values.elementAt(pI)['value'].toString()} ${prizeSn.data.values.elementAt(pI)['value'] == 1 ? "punto" : "punti"}" ??
+                  'err'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: <Widget>[
+              IconButton(
+                  icon: Icon(Icons.remove),
+                  onPressed: prizeSn.data.values.elementAt(pI)['value'] == 0
+                      ? () => setState(() {
+                            _fbUtil.sessions.changeOngoingFromIndex(uI, pI, -1);
+                          })
+                      : null),
+              Text(_safeGetCounter(uI, pI, prizeSn, sessSn)),
+              IconButton(
+                  icon: Icon(Icons.add),
+                  onPressed: () => setState(() {
+                        _fbUtil.sessions.changeOngoingFromIndex(uI, pI, 1);
+                      }))
+            ],
+          ),
+        );
+      }),
+    );
   }
 }

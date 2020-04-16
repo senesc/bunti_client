@@ -45,11 +45,13 @@ class _MainPageState extends State<MainPage> {
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
   final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
 
-  final List<Tab> _tabs = <Tab>[
-    Tab(text: 'Rimasti', icon: Icon(Icons.people)),
-    Tab(text: 'Home', icon: Icon(Icons.home)),
-    Tab(text: 'Altro', icon: Icon(Icons.control_point_duplicate)),
+  int index = 1;
+  List<Color> _accents = [
+    Colors.blue[800],
+    Colors.amber[600],
+    Colors.green[600]
   ];
+  Color _currentAccent;
 
   String proPicUrl;
   StreamSubscription _userSub;
@@ -57,6 +59,7 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     super.initState();
+    _currentAccent = _accents[index];
 
     _userSub = _fbUtil.users.onUserChange.listen((users) {
       if (users[_fbUtil.currentUser.uid]['profile_pic_url'] != proPicUrl) {
@@ -108,42 +111,56 @@ class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     if (_needsLogin == false) {
-      return DefaultTabController(
-          length: _tabs.length,
-          initialIndex: 1,
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text("🅱unti della Tom🅱ola"),
-              centerTitle: true,
-              bottom: TabBar(tabs: _tabs),
-              actions: <Widget>[
-                InkWell(
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => ProfilePage()));
-                    },
-                    child: Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        child: ClipOval(
-                          child: CachedNetworkImage(
-                            imageUrl: proPicUrl ?? '',
-                            height: 32,
-                            width: 32,
-                            useOldImageOnUrlChange: true,
-                            placeholder: (context, url) => IconButton(
-                                icon: Icon(Icons.account_circle),
-                                onPressed: null),
-                          ),
-                        )))
-              ],
-            ),
-            drawer: MyDrawer(),
-            body: TabBarView(
-                children: [PeoplePage(), OverviewPage(), DebugActionsPage()]),
-          ));
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: _currentAccent,
+          title: Text("🅱unti della Tom🅱ola"),
+          centerTitle: true,
+          actions: <Widget>[
+            InkWell(
+                onTap: () {
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (context) => ProfilePage()));
+                },
+                child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    child: ClipOval(
+                      child: CachedNetworkImage(
+                        imageUrl: proPicUrl ?? '',
+                        height: 32,
+                        width: 32,
+                        useOldImageOnUrlChange: true,
+                        placeholder: (context, url) => IconButton(
+                            icon: Icon(Icons.account_circle), onPressed: null),
+                      ),
+                    )))
+          ],
+        ),
+        drawer: MyDrawer(),
+        bottomNavigationBar: BottomNavigationBar(
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+                title: Text('Rimasti'),
+                icon: Icon(Icons.people),
+                backgroundColor: _currentAccent),
+            BottomNavigationBarItem(
+                title: Text('Home'),
+                icon: Icon(Icons.home),
+                backgroundColor: _currentAccent),
+            BottomNavigationBarItem(
+                title: Text('Altro'),
+                icon: Icon(Icons.control_point_duplicate),
+                backgroundColor: _currentAccent),
+          ],
+          currentIndex: index,
+          onTap: (i) => setState(() {
+            index = i;
+            _currentAccent = _accents[i];
+          }),
+          type: BottomNavigationBarType.shifting,
+        ),
+        body: [PeoplePage(), OverviewPage(), DebugActionsPage()][index],
+      );
     }
     return SafeArea(
         child: Container(
