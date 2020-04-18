@@ -66,8 +66,28 @@ class _OverviewPageState extends State<OverviewPage>
                                             return ListView(
                                               children: List<Widget>.generate(
                                                   prizeSn.data.length,
-                                                  (pI) => displayPrize(
-                                                      uI, pI, prizeSn, sessSn)),
+                                                  (pI) => ListTile(
+                                                        title: Text(prizeSn
+                                                                    .data.values
+                                                                    .elementAt(
+                                                                        pI)[
+                                                                'name'] ??
+                                                            'err'),
+                                                        subtitle: Text(_getSubt(
+                                                            prizeSn.data.values
+                                                                    .elementAt(
+                                                                        pI)[
+                                                                'value'],
+                                                            prizeSn.data.values
+                                                                    .elementAt(
+                                                                        pI)[
+                                                                'custom_subt'])),
+                                                        trailing: _getTrailing(
+                                                            uI,
+                                                            pI,
+                                                            prizeSn,
+                                                            sessSn),
+                                                      )),
                                             );
                                           } else {
                                             return Center(
@@ -89,54 +109,54 @@ class _OverviewPageState extends State<OverviewPage>
             }));
   }
 
-  int _getCounter(int uI, int pI) {
-    return _fbUtil.sessions.sessions[_fbUtil.users.users.keys.elementAt(uI)] ==
-            null
-        ? 0
-        : _fbUtil.sessions.sessions[_fbUtil.users.users.keys.elementAt(uI)]
-                [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
-            0;
-  }
-
-  String _safeGetCounter(
+  dynamic _getCounter(
       int uI, int pI, AsyncSnapshot prizeSn, AsyncSnapshot sessSn) {
     return (sessSn.data[_fbUtil.users.users.keys.elementAt(uI)] == null
-            ? 0
-            : sessSn.data[_fbUtil.users.users.keys.elementAt(uI)]
-                    [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
-                0)
-        .toString();
+        ? null
+        : sessSn.data[_fbUtil.users.users.keys.elementAt(uI)]
+                [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
+            null);
   }
 
-  Widget displayPrize(
-      int uI,
-      int pI,
-      AsyncSnapshot<Map<dynamic, dynamic>> prizeSn,
-      AsyncSnapshot<Map<dynamic, dynamic>> sessSn) {
-    return  ListTile(
-          title: Text(prizeSn.data.values.elementAt(pI)['name'] ?? 'err'),
-          subtitle: Text(
-              "${prizeSn.data.values.elementAt(pI)['value'].toString()} ${prizeSn.data.values.elementAt(pI)['value'] == 1 ? "punto" : "punti"}" ??
-                  'err'),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              IconButton(
-                  icon: Icon(Icons.remove),
-                  onPressed: prizeSn.data.values.elementAt(pI)['value'] == 0
-                      ? () => setState(() {
-                            _fbUtil.sessions.changeOngoingFromIndex(uI, pI, -1);
-                          })
-                      : null),
-              Text(_safeGetCounter(uI, pI, prizeSn, sessSn)),
-              IconButton(
-                  icon: Icon(Icons.add),
-                  onPressed: () => setState(() {
-                        _fbUtil.sessions.changeOngoingFromIndex(uI, pI, 1);
-                      }))
-            ],
+  String _getSubt(int value, String custom_subt) {
+    dev.log(value.toString());
+    if (value != null) {
+      return "${value.toString() + ' ' + (value == 1 ? "punto" : "punti")}";
+    } else {
+      return custom_subt ?? '';
+    }
+  }
+
+  Widget _getTrailing(
+      int uI, int pI, AsyncSnapshot<Map> prizeSn, AsyncSnapshot<Map> sessSn) {
+    Map prize = prizeSn.data.values.elementAt(pI);
+    if (prize['type'] == 'counter') {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: <Widget>[
+          IconButton(
+            icon: Icon(Icons.remove),
+            onPressed: () => setState(() {
+              _fbUtil.sessions.changeOngoingFromIndex(uI, pI, -1);
+            }),
           ),
-        );
+          Text((_getCounter(uI, pI, prizeSn, sessSn) ?? 0).toString()),
+          IconButton(
+              icon: Icon(Icons.add),
+              onPressed: () => setState(() {
+                    _fbUtil.sessions.changeOngoingFromIndex(uI, pI, 1);
+                  }))
+        ],
+      );
+    } else if (prize['type'] == 'bool') {
+      return Switch(
+        value: _getCounter(uI, pI, prizeSn, sessSn) ?? false,
+        onChanged: (val) {
+          _fbUtil.sessions
+              .setOngoingFromIndex(uI, pI, val, exclusive: prize['exclusive']);
+        },
+      );
+    }
   }
 }
