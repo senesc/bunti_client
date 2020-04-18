@@ -71,6 +71,16 @@ class SessionUtil {
     }
   }
 
+  Future<void> setOngoingFromIndex(int uI, int pI, dynamic value,
+      {bool exclusive = false}) async {
+    var uid = _fbUtil.users.users.keys.elementAt(uI);
+    var pid = _fbUtil.prizes.prizes.keys.elementAt(pI);
+    if (!ongoingSession.containsKey(uid)) {
+      ongoingSession[uid] = Map();
+    }
+    await _fbDb.reference().child('ongoing/${uid}').update({pid: value});
+  }
+
   Future<void> setApproval(String sid, bool value) => _fbDb
       .reference()
       .child('sessions/$sid/approval/${_fbUtil.currentUser.uid}')
