@@ -31,8 +31,7 @@ class ConfirmDialog extends StatelessWidget {
               children: <Widget>[
                 FlatButton(
                     child: Text('SÌ'),
-                    onPressed: () => Navigator.pop(context,
-                        true)), //TODO launch appdistribution with intent
+                    onPressed: () => Navigator.pop(context, true)),
                 FlatButton(
                     child: Text('NO'),
                     onPressed: () => Navigator.pop(context, false)),

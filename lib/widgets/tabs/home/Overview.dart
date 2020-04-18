@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/Sqlite.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 import 'package:bunti_client/widgets/ConfirmDialog.dart';
 import 'package:flutter/material.dart';
@@ -62,32 +61,27 @@ class _OverviewPageState extends State<OverviewPage>
                                       return TabBarView(
                                         children:
                                             List<Widget>.generate(tabsNo, (uI) {
+                                          String uid =
+                                              userSn.data.keys.elementAt(uI);
                                           if ((prizeSn.data?.length ?? 0) > 0) {
                                             return ListView(
                                               children: List<Widget>.generate(
-                                                  prizeSn.data.length,
-                                                  (pI) => ListTile(
-                                                        title: Text(prizeSn
-                                                                    .data.values
-                                                                    .elementAt(
-                                                                        pI)[
-                                                                'name'] ??
-                                                            'err'),
-                                                        subtitle: Text(_getSubt(
-                                                            prizeSn.data.values
-                                                                    .elementAt(
-                                                                        pI)[
-                                                                'value'],
-                                                            prizeSn.data.values
-                                                                    .elementAt(
-                                                                        pI)[
-                                                                'custom_subt'])),
-                                                        trailing: _getTrailing(
-                                                            uI,
-                                                            pI,
-                                                            prizeSn,
-                                                            sessSn),
-                                                      )),
+                                                  prizeSn.data.length, (pI) {
+                                                String pid = prizeSn.data.keys
+                                                    .elementAt(uI);
+                                                Map<dynamic, dynamic> prize =
+                                                    prizeSn.data.values
+                                                        .elementAt(pI);
+                                                return ListTile(
+                                                  title: Text(
+                                                      prize['name'] ?? 'err'),
+                                                  subtitle: Text(_getSubt(
+                                                      prize['value'],
+                                                      prize['custom_subt'])),
+                                                  trailing: _getTrailing(
+                                                      uid, pid, prize, sessSn),
+                                                );
+                                              }),
                                             );
                                           } else {
                                             return Center(
@@ -109,13 +103,8 @@ class _OverviewPageState extends State<OverviewPage>
             }));
   }
 
-  dynamic _getCounter(
-      int uI, int pI, AsyncSnapshot prizeSn, AsyncSnapshot sessSn) {
-    return (sessSn.data[_fbUtil.users.users.keys.elementAt(uI)] == null
-        ? null
-        : sessSn.data[_fbUtil.users.users.keys.elementAt(uI)]
-                [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
-            null);
+  dynamic _getCounter(String uid, String pid, AsyncSnapshot sessSn) {
+    return sessSn.data[uid] == null ? null : sessSn.data[uid][pid] ?? null;
   }
 
   String _getSubt(int value, String custom_subt) {
@@ -127,9 +116,8 @@ class _OverviewPageState extends State<OverviewPage>
     }
   }
 
-  Widget _getTrailing(
-      int uI, int pI, AsyncSnapshot<Map> prizeSn, AsyncSnapshot<Map> sessSn) {
-    Map prize = prizeSn.data.values.elementAt(pI);
+  Widget _getTrailing(String uid, String pid, Map<dynamic, dynamic> prize,
+      AsyncSnapshot<Map> sessSn) {
     if (prize['type'] == 'counter') {
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -138,23 +126,23 @@ class _OverviewPageState extends State<OverviewPage>
           IconButton(
             icon: Icon(Icons.remove),
             onPressed: () => setState(() {
-              _fbUtil.sessions.changeOngoingFromIndex(uI, pI, -1);
+              _fbUtil.sessions.changeOngoing(uid, pid, -1);
             }),
           ),
-          Text((_getCounter(uI, pI, prizeSn, sessSn) ?? 0).toString()),
+          Text((_getCounter(uid, pid, sessSn) ?? 0).toString()),
           IconButton(
               icon: Icon(Icons.add),
               onPressed: () => setState(() {
-                    _fbUtil.sessions.changeOngoingFromIndex(uI, pI, 1);
+                    _fbUtil.sessions.changeOngoing(uid, pid, 1);
                   }))
         ],
       );
     } else if (prize['type'] == 'bool') {
       return Switch(
-        value: _getCounter(uI, pI, prizeSn, sessSn) ?? false,
+        value: _getCounter(uid, pid, sessSn) ?? false,
         onChanged: (val) {
           _fbUtil.sessions
-              .setOngoingFromIndex(uI, pI, val, exclusive: prize['exclusive']);
+              .setOngoing(uid, pid, val, exclusive: prize['exclusive']);
         },
       );
     }

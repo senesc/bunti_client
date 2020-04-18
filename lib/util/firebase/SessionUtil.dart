@@ -56,9 +56,7 @@ class SessionUtil {
     _ongoingController.sink.add(ongoingSession);
   }
 
-  Future<void> changeOngoingFromIndex(int uI, int pI, int value) async {
-    var uid = _fbUtil.users.users.keys.elementAt(uI);
-    var pid = _fbUtil.prizes.prizes.keys.elementAt(pI);
+  Future<void> changeOngoing(String uid, String pid, int value) async {
     int newVal;
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
@@ -71,10 +69,8 @@ class SessionUtil {
     }
   }
 
-  Future<void> setOngoingFromIndex(int uI, int pI, dynamic value,
+  Future<void> setOngoing(String uid, String pid, dynamic value,
       {bool exclusive = false}) async {
-    var uid = _fbUtil.users.users.keys.elementAt(uI);
-    var pid = _fbUtil.prizes.prizes.keys.elementAt(pI);
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
     }
