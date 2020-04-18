@@ -197,7 +197,8 @@ class _EditPrizeListState extends State<EditPrizeList> {
                           _fbUtil.prizes.createPrize({
                             'name': _tecName.text,
                             'value': int.parse(_tecPt.text),
-                            'category': _tecCat.text
+                            'category': _tecCat.text,
+                            'type': 'counter'
                           }).then((_) {
                             setState(() {
                               _showLPI = false;
@@ -220,7 +221,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
       });
     });
   }
-  
+
   void renamePrizeBottomSheet(BuildContext context, int i) {
     _tecName.text = _fbUtil.prizes.prizes.values.elementAt(i)['name'];
     _tecPt.text = _fbUtil.prizes.prizes.values.elementAt(i)['value'].toString();
