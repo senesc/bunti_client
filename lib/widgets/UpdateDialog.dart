@@ -56,14 +56,11 @@ class UpdateDialogState extends State<UpdateDialog> {
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                FlatButton(
-                    child: Text('Apri App Distribution'),
-                    onPressed: null), //TODO launch appdistribution with intent
+                FlatButton(child: Text('Apri App Distribution'), onPressed: null), //TODO launch appdistribution with intent
                 FlatButton(
                     child: Text('OK'),
                     onPressed: () {
-                      PreferencesUtil.getInstance
-                          .setDontShowAgain(_dontShowAgain);
+                      PreferencesUtil.getInstance.setDontShowAgain(_dontShowAgain);
                       Navigator.pop(context);
                     }),
               ],

@@ -11,8 +11,7 @@ class OverviewPage extends StatefulWidget {
   _OverviewPageState createState() => _OverviewPageState();
 }
 
-class _OverviewPageState extends State<OverviewPage>
-    with SingleTickerProviderStateMixin {
+class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderStateMixin {
   FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
   int tabsNo;
@@ -43,10 +42,7 @@ class _OverviewPageState extends State<OverviewPage>
                         labelColor: Colors.black,
                         indicatorColor: Colors.amber[600],
                         indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
-                        tabs: List<Tab>.generate(
-                            userSn.data.length,
-                            (i) => Tab(
-                                text: userSn.data.values.elementAt(i)['nick'])),
+                        tabs: List<Tab>.generate(userSn.data.length, (i) => Tab(text: userSn.data.values.elementAt(i)['nick'])),
                         unselectedLabelColor: Colors.grey.shade500,
                       ),
                       Expanded(
@@ -59,27 +55,17 @@ class _OverviewPageState extends State<OverviewPage>
                                     initialData: Map(),
                                     builder: (context, sessSn) {
                                       return TabBarView(
-                                        children:
-                                            List<Widget>.generate(tabsNo, (uI) {
-                                          String uid =
-                                              userSn.data.keys.elementAt(uI);
+                                        children: List<Widget>.generate(tabsNo, (uI) {
+                                          String uid = userSn.data.keys.elementAt(uI);
                                           if ((prizeSn.data?.length ?? 0) > 0) {
                                             return ListView(
-                                              children: List<Widget>.generate(
-                                                  prizeSn.data.length, (pI) {
-                                                String pid = prizeSn.data.keys
-                                                    .elementAt(uI);
-                                                Map<dynamic, dynamic> prize =
-                                                    prizeSn.data.values
-                                                        .elementAt(pI);
+                                              children: List<Widget>.generate(prizeSn.data.length, (pI) {
+                                                String pid = prizeSn.data.keys.elementAt(uI);
+                                                Map<dynamic, dynamic> prize = prizeSn.data.values.elementAt(pI);
                                                 return ListTile(
-                                                  title: Text(
-                                                      prize['name'] ?? 'err'),
-                                                  subtitle: Text(_getSubt(
-                                                      prize['value'],
-                                                      prize['custom_subt'])),
-                                                  trailing: _getTrailing(
-                                                      uid, pid, prize, sessSn),
+                                                  title: Text(prize['name'] ?? 'err'),
+                                                  subtitle: Text(_getSubt(prize['value'], prize['custom_subt'])),
+                                                  trailing: _getTrailing(uid, pid, prize, sessSn),
                                                 );
                                               }),
                                             );
@@ -116,8 +102,7 @@ class _OverviewPageState extends State<OverviewPage>
     }
   }
 
-  Widget _getTrailing(String uid, String pid, Map<dynamic, dynamic> prize,
-      AsyncSnapshot<Map> sessSn) {
+  Widget _getTrailing(String uid, String pid, Map<dynamic, dynamic> prize, AsyncSnapshot<Map> sessSn) {
     if (prize['type'] == 'counter') {
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -141,8 +126,7 @@ class _OverviewPageState extends State<OverviewPage>
       return Switch(
         value: _getCounter(uid, pid, sessSn) ?? false,
         onChanged: (val) {
-          _fbUtil.sessions
-              .setOngoing(uid, pid, val, exclusive: prize['exclusive']);
+          _fbUtil.sessions.setOngoing(uid, pid, val, exclusive: prize['exclusive']);
         },
       );
     }

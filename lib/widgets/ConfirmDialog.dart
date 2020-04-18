@@ -29,12 +29,8 @@ class ConfirmDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                FlatButton(
-                    child: Text('SÌ'),
-                    onPressed: () => Navigator.pop(context, true)),
-                FlatButton(
-                    child: Text('NO'),
-                    onPressed: () => Navigator.pop(context, false)),
+                FlatButton(child: Text('SÌ'), onPressed: () => Navigator.pop(context, true)),
+                FlatButton(child: Text('NO'), onPressed: () => Navigator.pop(context, false)),
               ],
             )
           ]),

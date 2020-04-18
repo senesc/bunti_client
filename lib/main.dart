@@ -46,11 +46,7 @@ class _MainPageState extends State<MainPage> {
   final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
 
   int index = 1;
-  List<Color> _accents = [
-    Colors.blue[800],
-    Colors.amber[600],
-    Colors.green[600]
-  ];
+  List<Color> _accents = [Colors.blue[800], Colors.amber[600], Colors.green[600]];
   Color _currentAccent;
 
   String proPicUrl;
@@ -93,9 +89,7 @@ class _MainPageState extends State<MainPage> {
           _dontShowAgain = false;
           _prefUtil.setDontShowAgain(false);
         }
-        if (!_prefUtil.getDontShowAgain() &&
-            await _fbUtil.getConfig('latest_version_buildnumber') >
-                _prefUtil.currentVersion) {
+        if (!_prefUtil.getDontShowAgain() && await _fbUtil.getConfig('latest_version_buildnumber') > _prefUtil.currentVersion) {
           _showUpdateDialog(await _fbUtil.getConfig('latest_version_name'));
         }
       });
@@ -119,8 +113,7 @@ class _MainPageState extends State<MainPage> {
           actions: <Widget>[
             InkWell(
                 onTap: () {
-                  Navigator.push(context,
-                      MaterialPageRoute(builder: (context) => ProfilePage()));
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => ProfilePage()));
                 },
                 child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -130,8 +123,7 @@ class _MainPageState extends State<MainPage> {
                         height: 32,
                         width: 32,
                         useOldImageOnUrlChange: true,
-                        placeholder: (context, url) => IconButton(
-                            icon: Icon(Icons.account_circle), onPressed: null),
+                        placeholder: (context, url) => IconButton(icon: Icon(Icons.account_circle), onPressed: null),
                       ),
                     )))
           ],
@@ -139,18 +131,9 @@ class _MainPageState extends State<MainPage> {
         drawer: MyDrawer(),
         bottomNavigationBar: BottomNavigationBar(
           items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-                title: Text('Rimasti'),
-                icon: Icon(Icons.people),
-                backgroundColor: _currentAccent),
-            BottomNavigationBarItem(
-                title: Text('Home'),
-                icon: Icon(Icons.home),
-                backgroundColor: _currentAccent),
-            BottomNavigationBarItem(
-                title: Text('Altro'),
-                icon: Icon(Icons.control_point_duplicate),
-                backgroundColor: _currentAccent),
+            BottomNavigationBarItem(title: Text('Rimasti'), icon: Icon(Icons.people), backgroundColor: _currentAccent),
+            BottomNavigationBarItem(title: Text('Home'), icon: Icon(Icons.home), backgroundColor: _currentAccent),
+            BottomNavigationBarItem(title: Text('Altro'), icon: Icon(Icons.control_point_duplicate), backgroundColor: _currentAccent),
           ],
           currentIndex: index,
           onTap: (i) => setState(() {
@@ -188,8 +171,7 @@ class _MainPageState extends State<MainPage> {
   }
 
   _showLoginPage() {
-    _loginProgress = Navigator.push<bool>(
-        context, MaterialPageRoute(builder: (context) => LoginPage()));
+    _loginProgress = Navigator.push<bool>(context, MaterialPageRoute(builder: (context) => LoginPage()));
     _loginProgress.then((v) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!v) {

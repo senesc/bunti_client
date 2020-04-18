@@ -25,12 +25,9 @@ class PreferencesUtil {
     return Future.value(true);
   }
 
-  void _setLastVersionNumber(int ver) =>
-      _prefs.setInt('last_version_number', ver);
+  void _setLastVersionNumber(int ver) => _prefs.setInt('last_version_number', ver);
   int _getLastVersionNumber() => _prefs.getInt('last_version_number') ?? 0;
 
-  Future<void> setDontShowAgain(bool v) async =>
-      await _prefs.setBool('dont_show_again_update_dialog', v);
-  bool getDontShowAgain() =>
-      _prefs.getBool('dont_show_again_update_dialog') ?? false;
+  Future<void> setDontShowAgain(bool v) async => await _prefs.setBool('dont_show_again_update_dialog', v);
+  bool getDontShowAgain() => _prefs.getBool('dont_show_again_update_dialog') ?? false;
 }

@@ -29,12 +29,9 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    _proPicUrl =
-        _fbUtil.users.users[_fbUtil.currentUser.uid ?? '']['profile_pic_url'];
-    _initialName =
-        _fbUtil.users.users[_fbUtil.currentUser.uid]['name'] ?? 'default';
-    _initialNick =
-        _fbUtil.users.users[_fbUtil.currentUser.uid]['nick'] ?? 'def';
+    _proPicUrl = _fbUtil.users.users[_fbUtil.currentUser.uid ?? '']['profile_pic_url'];
+    _initialName = _fbUtil.users.users[_fbUtil.currentUser.uid]['name'] ?? 'default';
+    _initialNick = _fbUtil.users.users[_fbUtil.currentUser.uid]['nick'] ?? 'def';
     _tecName.text = _initialName;
     _tecNick.text = _initialNick;
     _userSub = _fbUtil.users.onUserChange.listen((users) {
@@ -114,8 +111,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                       useOldImageOnUrlChange: true,
                                       placeholder: (context, url) => Container(
                                             alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                                shape: BoxShape.circle),
+                                            decoration: BoxDecoration(shape: BoxShape.circle),
                                             child: CircularProgressIndicator(),
                                           )),
                                 )),
@@ -124,9 +120,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           left: MediaQuery.of(context).size.width * 0.6,
                           child: Container(
                             height: 38,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.grey.shade300),
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey.shade300),
                             child: IconButton(
                                 icon: Icon(
                                   Icons.edit,
@@ -136,8 +130,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 onPressed: _uploading
                                     ? null
                                     : () {
-                                        Future f =
-                                            _fbUtil.users.uploadProfilePic();
+                                        Future f = _fbUtil.users.uploadProfilePic();
                                         setState(() {
                                           _uploading = true;
                                         });
@@ -165,33 +158,17 @@ class _ProfilePageState extends State<ProfilePage> {
                           setState(() {
                             _updatingName = true;
                           });
-                          _fbUtil.users
-                              .updateName(_tecName.text)
-                              .then((_) => setState(() {
-                                    _updatingName = false;
-                                  }));
+                          _fbUtil.users.updateName(_tecName.text).then((_) => setState(() {
+                                _updatingName = false;
+                              }));
                         },
                         controller: _tecName,
                         decoration: InputDecoration(
-                            suffix: _updatingName
-                                ? CircularProgressIndicator()
-                                : null,
+                            suffix: _updatingName ? CircularProgressIndicator() : null,
                             labelText: 'Nome',
-                            focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                    width: 1.5, color: Colors.lightBlue),
-                                gapPadding: 3,
-                                borderRadius: BorderRadius.circular(12)),
-                            errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                gapPadding: 3,
-                                borderSide:
-                                    BorderSide(color: Colors.red, width: 1.5)),
-                            enabledBorder: OutlineInputBorder(
-                                borderSide:
-                                    BorderSide(width: 1.5, color: Colors.grey),
-                                gapPadding: 3,
-                                borderRadius: BorderRadius.circular(12))),
+                            focusedBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.lightBlue), gapPadding: 3, borderRadius: BorderRadius.circular(12)),
+                            errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), gapPadding: 3, borderSide: BorderSide(color: Colors.red, width: 1.5)),
+                            enabledBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.grey), gapPadding: 3, borderRadius: BorderRadius.circular(12))),
                         autocorrect: false,
                       ),
                       Container(
@@ -205,36 +182,19 @@ class _ProfilePageState extends State<ProfilePage> {
                             setState(() {
                               _updatingNick = true;
                             });
-                            _fbUtil.users
-                                .updateNick(_tecNick.text)
-                                .then((_) => setState(() {
-                                      _updatingNick = false;
-                                    }));
+                            _fbUtil.users.updateNick(_tecNick.text).then((_) => setState(() {
+                                  _updatingNick = false;
+                                }));
                           }
                         },
                         controller: _tecNick,
                         decoration: InputDecoration(
-                            suffix: _updatingNick
-                                ? CircularProgressIndicator()
-                                : null,
+                            suffix: _updatingNick ? CircularProgressIndicator() : null,
                             labelText: 'Soprannome',
-                            focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                    width: 1.5, color: Colors.lightBlue),
-                                gapPadding: 3,
-                                borderRadius: BorderRadius.circular(12)),
-                            errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                gapPadding: 3,
-                                borderSide:
-                                    BorderSide(color: Colors.red, width: 1.5)),
-                            enabledBorder: OutlineInputBorder(
-                                borderSide:
-                                    BorderSide(width: 1.5, color: Colors.grey),
-                                gapPadding: 3,
-                                borderRadius: BorderRadius.circular(12))),
-                        validator: (text) =>
-                            text.length > 5 ? 'Massimo 5 caratteri' : null,
+                            focusedBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.lightBlue), gapPadding: 3, borderRadius: BorderRadius.circular(12)),
+                            errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), gapPadding: 3, borderSide: BorderSide(color: Colors.red, width: 1.5)),
+                            enabledBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.grey), gapPadding: 3, borderRadius: BorderRadius.circular(12))),
+                        validator: (text) => text.length > 5 ? 'Massimo 5 caratteri' : null,
                         autocorrect: false,
                       ),
                     ],

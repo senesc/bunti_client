@@ -10,8 +10,7 @@ class PrizeUtil {
   final FirebaseDatabase _db = FirebaseDatabase.instance;
   final CloudFunctions _cFunc = CloudFunctions.instance;
 
-  StreamController<Map<dynamic, dynamic>> _prizeController =
-      StreamController<Map<dynamic, dynamic>>();
+  StreamController<Map<dynamic, dynamic>> _prizeController = StreamController<Map<dynamic, dynamic>>();
   Stream<Map<dynamic, dynamic>> onPrizeChange;
 
   HttpsCallable _createFunc;
@@ -23,10 +22,7 @@ class PrizeUtil {
   PrizeUtil(this._fbUtil) {
     onPrizeChange = _prizeController.stream.asBroadcastStream();
 
-    _db.reference().child('prizes')
-      ..onChildAdded.listen((e) => _addUpdateTransformer(e))
-      ..onChildChanged.listen((e) => _addUpdateTransformer(e))
-      ..onChildRemoved.listen((e) => _deleteTransformer(e));
+    _db.reference().child('prizes')..onChildAdded.listen((e) => _addUpdateTransformer(e))..onChildChanged.listen((e) => _addUpdateTransformer(e))..onChildRemoved.listen((e) => _deleteTransformer(e));
 
     _createFunc = _cFunc.getHttpsCallable(functionName: 'createPrize');
     _deleteFunc = _cFunc.getHttpsCallable(functionName: 'deletePrize');

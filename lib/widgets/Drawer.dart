@@ -21,18 +21,15 @@ class MyDrawer extends StatelessWidget {
                   context: context,
                   builder: (context) => ConfirmDialog(
                         title: "Sei sicuro?",
-                        description:
-                            "Una volta resettata, la sessione non è recuperabile.",
-                      )).then(
-                  (v) => v ? _fbUtil.sessions.resetServerSession() : null);
+                        description: "Una volta resettata, la sessione non è recuperabile.",
+                      )).then((v) => v ? _fbUtil.sessions.resetServerSession() : null);
             },
           ),
           Divider(),
           ListTile(
             title: Text('Impostazioni'),
             leading: Icon(Icons.settings),
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (context) => SettingsPage())),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SettingsPage())),
           ),
           ListTile(
             title: Text('Log out'),
