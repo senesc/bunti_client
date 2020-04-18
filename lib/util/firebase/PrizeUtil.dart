@@ -37,7 +37,6 @@ class PrizeUtil {
     prizes[e.snapshot.key] = e.snapshot.value;
     prizes[e.snapshot.key]['name'] ??= 'missing_value';
     prizes[e.snapshot.key]['category'] ??= 'missing_value';
-    prizes[e.snapshot.key]['value'] ??= -1;
     _prizeController.sink.add(prizes);
   }
 
