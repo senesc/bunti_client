@@ -174,7 +174,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                           setState(() {
                             _showLPI = true;
                           });
-                          _fbUtil.prizes.createPrize({'name': _tecName.text, 'value': int.parse(_tecPt.text), 'category': _tecCat.text, 'type': 'counter'}).then((_) {
+                          _fbUtil.prizes.createPrize({'name': _tecName.text, 'value': int.parse(_tecPt.text), 'category': _tecCat.text, 'type': 'counter', 'exclusive': false}).then((_) {
                             setState(() {
                               _showLPI = false;
                             });
