@@ -56,15 +56,22 @@ class SessionUtil {
     newVal ??= (ongoingSession[uid][pid] ?? 0);
     newVal += value;
     if (newVal >= 0) {
-      await _fbDb.reference().child('ongoing/${uid}').update({pid: newVal});
+      await _fbDb.reference().child('ongoing/$uid').update({pid: newVal});
     }
   }
-
-  Future<void> setOngoing(String uid, String pid, dynamic value, {bool exclusive = false}) async {
+  
+  Future<void> setEnabled(String uid, bool value) {
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
     }
-    await _fbDb.reference().child('ongoing/${uid}').update({pid: value});
+    return _fbDb.reference().child('ongoing/$uid').update({'enabled': value});
+  }
+
+    Future<void> setOngoing(String uid, String pid, dynamic value) async {
+    if (!ongoingSession.containsKey(uid)) {
+      ongoingSession[uid] = Map();
+    }
+    await _fbDb.reference().child('ongoing/$uid').update({pid: value});
   }
 
   Future<void> setApproval(String sid, bool value) => _fbDb.reference().child('sessions/$sid/approval/${_fbUtil.currentUser.uid}').set(value);
