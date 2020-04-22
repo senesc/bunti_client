@@ -18,6 +18,7 @@ class PrizeUtil {
   HttpsCallable _updateFunc;
 
   Map<dynamic, dynamic> prizes = Map<dynamic, dynamic>();
+  List<String> sortedPids = List<String>();
 
   PrizeUtil(this._fbUtil) {
     onPrizeChange = _prizeController.stream.asBroadcastStream();
@@ -33,11 +34,16 @@ class PrizeUtil {
     prizes[e.snapshot.key] = e.snapshot.value;
     prizes[e.snapshot.key]['name'] ??= 'missing_value';
     prizes[e.snapshot.key]['category'] ??= 'missing_value';
+    prizes[e.snapshot.key]['pid'] ??= e.snapshot.key;
+    prizes[e.snapshot.key]['index'] ??= -999;
+    sortedPids.add(e.snapshot.key);
+    sortedPids.sort((p1, p2) => prizes[p1]['index'] - prizes[p2]['index']);
     _prizeController.sink.add(prizes);
   }
 
   List<Map<dynamic, dynamic>> _deleteTransformer(Event e) {
     prizes.remove(e.snapshot.key);
+    sortedPids.remove(e.snapshot.key);
     _prizeController.sink.add(prizes);
   }
 
