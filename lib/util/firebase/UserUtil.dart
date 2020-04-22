@@ -12,8 +12,7 @@ class UserUtil {
   final FirebaseDatabase _fbDb = FirebaseDatabase.instance;
   final FirebaseStorage _fbStor = FirebaseStorage.instance;
 
-  StreamController<Map<dynamic, dynamic>> _userController =
-      StreamController<Map<dynamic, dynamic>>();
+  StreamController<Map<dynamic, dynamic>> _userController = StreamController<Map<dynamic, dynamic>>();
   Stream<Map<dynamic, dynamic>> onUserChange;
 
   Map<dynamic, dynamic> users = Map();
@@ -21,27 +20,15 @@ class UserUtil {
   UserUtil(this._fbUtil) {
     onUserChange = _userController.stream.asBroadcastStream();
 
-    _fbDb.reference().child('users')
-      ..onChildAdded.listen((e) => _updateTransformer(e))
-      ..onChildChanged.listen((e) => _updateTransformer(e));
+    _fbDb.reference().child('users')..onChildAdded.listen((e) => _updateTransformer(e))..onChildChanged.listen((e) => _updateTransformer(e));
   }
 
-  Future<void> updateName(String name) => _fbDb
-      .reference()
-      .child('users/${_fbUtil.currentUser.uid}/name')
-      .set(name);
-  Future<void> updateNick(String nick) => _fbDb
-      .reference()
-      .child('users/${_fbUtil.currentUser.uid}/nick')
-      .set(nick);
+  Future<void> updateName(String name) => _fbDb.reference().child('users/${_fbUtil.currentUser.uid}/name').set(name);
+  Future<void> updateNick(String nick) => _fbDb.reference().child('users/${_fbUtil.currentUser.uid}/nick').set(nick);
 
   Future<String> uploadProfilePic([File f]) async {
     f ??= await FilePicker.getFile();
-    final StorageReference ref = _fbStor
-        .ref()
-        .child('profilepics')
-        .child(_fbUtil.currentUser.uid)
-        .child('profilepic.jpeg');
+    final StorageReference ref = _fbStor.ref().child('profilepics').child(_fbUtil.currentUser.uid).child('profilepic.jpeg');
     if (f == null) {
       return null;
     }
@@ -52,16 +39,8 @@ class UserUtil {
     await uploadTask.onComplete;
     await Future.delayed(Duration(seconds: 4));
     if (uploadTask.isSuccessful) {
-      String newUrl = await _fbStor
-          .ref()
-          .child('profilepics')
-          .child(_fbUtil.currentUser.uid)
-          .child('profilepic_256x256.jpeg')
-          .getDownloadURL();
-      _fbDb
-          .reference()
-          .child('users/${_fbUtil.currentUser.uid}/last_propic_edit')
-          .set(DateTime.now().millisecondsSinceEpoch);
+      String newUrl = await _fbStor.ref().child('profilepics').child(_fbUtil.currentUser.uid).child('profilepic_256x256.jpeg').getDownloadURL();
+      _fbDb.reference().child('users/${_fbUtil.currentUser.uid}/last_propic_edit').set(DateTime.now().millisecondsSinceEpoch);
       return newUrl;
     } else {
       return null;
@@ -74,12 +53,7 @@ class UserUtil {
       return null;
     }
     try {
-      return await _fbStor
-          .ref()
-          .child('profilepics')
-          .child(uid)
-          .child('profilepic_256x256.jpeg')
-          .getDownloadURL();
+      return await _fbStor.ref().child('profilepics').child(uid).child('profilepic_256x256.jpeg').getDownloadURL();
     } catch (e) {
       dev.log('PROFILEPIC_NOT_FOUND');
       return null;
@@ -88,8 +62,7 @@ class UserUtil {
 
   Future<void> _updateTransformer(Event e) async {
     users[e.snapshot.key] = e.snapshot.value;
-    users[e.snapshot.key]['profile_pic_url'] =
-        await _getProfilePic(e.snapshot.key);
+    users[e.snapshot.key]['profile_pic_url'] = await _getProfilePic(e.snapshot.key);
     _userController.sink.add(users);
   }
 }

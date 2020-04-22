@@ -15,8 +15,7 @@ class SqlSingleton {
   FirebaseDatabase _fbDb = FirebaseDatabase.instance;
   Future<bool> initComplete;
 
-  Map<String, Map<String, dynamic>> session =
-      Map<String, Map<String, dynamic>>();
+  Map<String, Map<String, dynamic>> session = Map<String, Map<String, dynamic>>();
   SqlSingleton() {
     //initComplete = initDb();
   }

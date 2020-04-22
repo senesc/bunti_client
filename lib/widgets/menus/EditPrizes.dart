@@ -42,11 +42,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
           },
         ),
         title: Text("Gestisci premi"),
-        bottom: _showLPI
-            ? PreferredSize(
-                child: LinearProgressIndicator(),
-                preferredSize: Size.fromHeight(6))
-            : null,
+        bottom: _showLPI ? PreferredSize(child: LinearProgressIndicator(), preferredSize: Size.fromHeight(6)) : null,
       ),
       floatingActionButton: _showFab
           ? Builder(
@@ -68,11 +64,8 @@ class _EditPrizeListState extends State<EditPrizeList> {
             children: List<Widget>.generate(prizeSn.data.length, (i) {
               return ListTile(
                 title: Text(prizeSn.data.values.elementAt(i)['name'] ?? 'err'),
-                subtitle:
-                    Text(prizeSn.data.values.elementAt(i)['category'] ?? 'err'),
-                leading: Text(
-                    prizeSn.data.values.elementAt(i)['value'].toString() ??
-                        'err'),
+                subtitle: Text(prizeSn.data.values.elementAt(i)['category'] ?? 'err'),
+                leading: Text(prizeSn.data.values.elementAt(i)['value'].toString() ?? 'err'),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
@@ -87,9 +80,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                           setState(() {
                             _showLPI = true;
                           });
-                          _fbUtil.prizes.deletePrize({
-                            'id': prizeSn.data.keys.elementAt(i)
-                          }).then((_) => setState(() {
+                          _fbUtil.prizes.deletePrize({'id': prizeSn.data.keys.elementAt(i)}).then((_) => setState(() {
                                 _showLPI = false;
                               }));
                         })
@@ -119,19 +110,10 @@ class _EditPrizeListState extends State<EditPrizeList> {
     Scaffold.of(context)
         .showBottomSheet(
           (context) => Container(
-              margin: const EdgeInsets.only(
-                  top: 5, left: 15, right: 15, bottom: 15),
+              margin: const EdgeInsets.only(top: 5, left: 15, right: 15, bottom: 15),
               height: 350,
               padding: EdgeInsets.all(15.0),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.all(Radius.circular(15)),
-                  boxShadow: [
-                    BoxShadow(
-                        blurRadius: 10,
-                        color: Colors.grey[300],
-                        spreadRadius: 5)
-                  ]),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(15)), boxShadow: [BoxShadow(blurRadius: 10, color: Colors.grey[300], spreadRadius: 5)]),
               child: Form(
                 key: _fKey,
                 child: Column(
@@ -139,8 +121,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                   children: <Widget>[
                     Text(
                       "Inserisci un nuovo premio",
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 22),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 22),
                     ),
                     TextFormField(
                       autofocus: true,
@@ -154,8 +135,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                         labelText: 'Nome',
                       ),
                       controller: _tecName,
-                      validator: (txt) =>
-                          txt.isEmpty ? "Devi inserire un nome" : null,
+                      validator: (txt) => txt.isEmpty ? "Devi inserire un nome" : null,
                     ),
                     TextFormField(
                       keyboardType: TextInputType.number,
@@ -194,11 +174,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                           setState(() {
                             _showLPI = true;
                           });
-                          _fbUtil.prizes.createPrize({
-                            'name': _tecName.text,
-                            'value': int.parse(_tecPt.text),
-                            'category': _tecCat.text
-                          }).then((_) {
+                          _fbUtil.prizes.createPrize({'name': _tecName.text, 'value': int.parse(_tecPt.text), 'category': _tecCat.text, 'type': 'counter', 'exclusive': false}).then((_) {
                             setState(() {
                               _showLPI = false;
                             });
@@ -206,8 +182,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                           Navigator.pop(context);
                         }
                       },
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8))),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
                     ),
                   ],
                 ),
@@ -220,7 +195,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
       });
     });
   }
-  
+
   void renamePrizeBottomSheet(BuildContext context, int i) {
     _tecName.text = _fbUtil.prizes.prizes.values.elementAt(i)['name'];
     _tecPt.text = _fbUtil.prizes.prizes.values.elementAt(i)['value'].toString();
@@ -231,17 +206,10 @@ class _EditPrizeListState extends State<EditPrizeList> {
     Scaffold.of(context)
         .showBottomSheet(
           (context) => Container(
-            margin:
-                const EdgeInsets.only(top: 5, left: 15, right: 15, bottom: 15),
+            margin: const EdgeInsets.only(top: 5, left: 15, right: 15, bottom: 15),
             height: 350,
             padding: EdgeInsets.all(15.0),
-            decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.all(Radius.circular(15)),
-                boxShadow: [
-                  BoxShadow(
-                      blurRadius: 10, color: Colors.grey[300], spreadRadius: 5)
-                ]),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(15)), boxShadow: [BoxShadow(blurRadius: 10, color: Colors.grey[300], spreadRadius: 5)]),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: <Widget>[
@@ -261,8 +229,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                     labelText: 'Nome',
                   ),
                   controller: _tecName,
-                  validator: (txt) =>
-                      txt.isEmpty ? "Devi inserire un nome" : null,
+                  validator: (txt) => txt.isEmpty ? "Devi inserire un nome" : null,
                 ),
                 TextFormField(
                   keyboardType: TextInputType.number,
@@ -299,11 +266,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                   onPressed: () {
                     if (_tecName.text.isNotEmpty) {
                       _fbUtil.prizes.updatePrize({
-                        _fbUtil.prizes.prizes.keys.elementAt(i): {
-                          'name': _tecName.text,
-                          'value': int.parse(_tecPt.text),
-                          'category': _tecCat.text
-                        }
+                        _fbUtil.prizes.prizes.keys.elementAt(i): {'name': _tecName.text, 'value': int.parse(_tecPt.text), 'category': _tecCat.text}
                       });
                       setState(() {
                         _showLPI = true;
@@ -311,8 +274,7 @@ class _EditPrizeListState extends State<EditPrizeList> {
                       Navigator.pop(context);
                     }
                   },
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(8))),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
                 ),
               ],
             ),

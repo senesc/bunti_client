@@ -20,10 +20,7 @@ class SettingsPage extends StatelessWidget {
                   return ListTile(
                     title: Text('[Debug] Modifica Premi'),
                     leading: Icon(Icons.developer_mode),
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => EditPrizeList())),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => EditPrizeList())),
                   );
                 } else {
                   return Container();

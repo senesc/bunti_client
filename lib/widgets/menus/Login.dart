@@ -61,8 +61,7 @@ class _LoginPageState extends State<LoginPage> {
           child: Form(
             key: _fState,
             child: SingleChildScrollView(
-              child:
-                  Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+              child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
                 Container(
                   height: 5,
                 ),
@@ -78,28 +77,13 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: InputDecoration(
                       labelText: 'Email',
                       prefixIcon: Icon(Icons.alternate_email),
-                      focusedBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(width: 1.5, color: Colors.lightBlue),
-                          gapPadding: 3,
-                          borderRadius: BorderRadius.circular(12)),
-                      errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          gapPadding: 3,
-                          borderSide:
-                              BorderSide(color: Colors.red, width: 1.5)),
-                      enabledBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(width: 1.5, color: Colors.grey),
-                          gapPadding: 3,
-                          borderRadius: BorderRadius.circular(12))),
+                      focusedBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.lightBlue), gapPadding: 3, borderRadius: BorderRadius.circular(12)),
+                      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), gapPadding: 3, borderSide: BorderSide(color: Colors.red, width: 1.5)),
+                      enabledBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.grey), gapPadding: 3, borderRadius: BorderRadius.circular(12))),
                   validator: (text) {
                     String msg = _invalidEmail
                         ? 'Utente non registrato'
-                        : !RegExp(r'^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$')
-                                .hasMatch(text)
-                            ? 'Inserisci una mail valida'
-                            : _takenEmail ? 'Utente già registrato' : null;
+                        : !RegExp(r'^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$').hasMatch(text) ? 'Inserisci una mail valida' : _takenEmail ? 'Utente già registrato' : null;
                     _invalidEmail = false;
                     _takenEmail = false;
                     setState(() {
@@ -117,30 +101,15 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: InputDecoration(
                       prefixIcon: Icon(Icons.vpn_key),
                       labelText: 'Password',
-                      focusedBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(width: 1.5, color: Colors.lightBlue),
-                          gapPadding: 3,
-                          borderRadius: BorderRadius.circular(12)),
+                      focusedBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.lightBlue), gapPadding: 3, borderRadius: BorderRadius.circular(12)),
                       errorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         gapPadding: 3,
-                        borderSide:
-                            BorderSide(color: Colors.redAccent, width: 1.5),
+                        borderSide: BorderSide(color: Colors.redAccent, width: 1.5),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(width: 1.5, color: Colors.grey),
-                          gapPadding: 3,
-                          borderRadius: BorderRadius.circular(12))),
+                      enabledBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.5, color: Colors.grey), gapPadding: 3, borderRadius: BorderRadius.circular(12))),
                   validator: (text) {
-                    String msg = _wrongPassword
-                        ? 'Password errata'
-                        : text.length < 6
-                            ? 'La password deve contenere almeno 6 caratteri'
-                            : _weakPassword
-                                ? 'La password è troppo debole'
-                                : null;
+                    String msg = _wrongPassword ? 'Password errata' : text.length < 6 ? 'La password deve contenere almeno 6 caratteri' : _weakPassword ? 'La password è troppo debole' : null;
                     _wrongPassword = false;
                     _weakPassword = false;
                     setState(() {
@@ -159,8 +128,7 @@ class _LoginPageState extends State<LoginPage> {
                             setState(() {
                               _loggingIn = true;
                             });
-                            Future<void> f =
-                                _fbUtil.signIn(_tecEm.text, _tecPw.text);
+                            Future<void> f = _fbUtil.signIn(_tecEm.text, _tecPw.text);
                             f.catchError((e, trace) {
                               switch (e) {
                                 case 'ERROR_WRONG_PASSWORD':
@@ -182,8 +150,7 @@ class _LoginPageState extends State<LoginPage> {
                             _loggingIn = true;
                           });
                           if (_fState.currentState.validate()) {
-                            Future<void> f =
-                                _fbUtil.signUp(_tecEm.text, _tecPw.text);
+                            Future<void> f = _fbUtil.signUp(_tecEm.text, _tecPw.text);
                             f.catchError((e) {
                               switch (e) {
                                 case 'ERROR_EMAIL_ALREADY_IN_USE':

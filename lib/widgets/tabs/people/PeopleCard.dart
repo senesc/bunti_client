@@ -22,27 +22,20 @@ class _PeopleCardState extends State<PeopleCard> {
             if (userSn.data.length > 0) {
               return Container(
                 child: Column(
-                  children:
-                      List<Widget>.generate(userSn.data.values.length, (i) {
+                  children: List<Widget>.generate(userSn.data.values.length, (i) {
+                    Map<dynamic, dynamic> user = userSn.data.values.elementAt(i);
                     return ListTile(
-                      leading:
-                          userSn.data.values.elementAt(i)['profile_pic_url'] ==
-                                  null
-                              ? Icon(Icons.account_circle)
-                              : ClipOval(
-                                  child: CachedNetworkImage(
-                                  width: 48,
-                                  height: 48,
-                                  imageUrl: userSn.data.values
-                                      .elementAt(i)['profile_pic_url'],
-                                )),
-                      title: Text(
-                          userSn.data.values.elementAt(i)['name'] ?? 'err'),
-                      trailing: Text(
-                          userSn.data.values.elementAt(i)['score'].toString() ??
-                              'err'),
-                      subtitle: Text(
-                          userSn.data.values.elementAt(i)['nick'] ?? 'defau'),
+                      leading: user['profile_pic_url'] == null
+                          ? Icon(Icons.account_circle)
+                          : ClipOval(
+                              child: CachedNetworkImage(
+                              width: 48,
+                              height: 48,
+                              imageUrl: userSn.data.values.elementAt(i)['profile_pic_url'],
+                            )),
+                      title: Text("${user['onfire'] ? '🔥 ' : ''}${user['name'] ?? 'err'}"),
+                      trailing: Text(user['score'].toString() ?? 'err'),
+                      subtitle: Text(user['nick'] ?? 'defau'),
                     );
                   }),
                 ),

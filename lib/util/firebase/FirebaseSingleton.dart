@@ -3,7 +3,6 @@ import 'dart:developer' as dev;
 
 import 'package:bunti_client/util/firebase/PrizeUtil.dart';
 import 'package:bunti_client/util/firebase/SessionUtil.dart';
-import 'package:bunti_client/util/firebase/StorageUtil.dart';
 import 'package:bunti_client/util/firebase/UserUtil.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -47,8 +46,7 @@ class FirebaseUtil {
 
   Future<void> signIn(String email, String password) async {
     try {
-      await _fbAuth.signInWithEmailAndPassword(
-          email: email, password: password);
+      await _fbAuth.signInWithEmailAndPassword(email: email, password: password);
     } on PlatformException catch (e) {
       dev.log(e.code);
       return Future.error(e.code);
@@ -57,8 +55,7 @@ class FirebaseUtil {
 
   Future<void> signUp(String email, String password) async {
     try {
-      await _fbAuth.createUserWithEmailAndPassword(
-          email: email, password: password);
+      await _fbAuth.createUserWithEmailAndPassword(email: email, password: password);
     } on PlatformException catch (e) {
       dev.log(e.code);
       return Future.error(e.code);
@@ -74,10 +71,6 @@ class FirebaseUtil {
   */
 
   Future<dynamic> getConfig(String name) async {
-    return (await FirebaseDatabase.instance
-            .reference()
-            .child('config/${name}')
-            .once())
-        .value;
+    return (await FirebaseDatabase.instance.reference().child('config/${name}').once()).value;
   }
 }

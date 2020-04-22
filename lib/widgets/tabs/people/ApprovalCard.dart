@@ -28,91 +28,64 @@ class _ApprovalCardState extends State<ApprovalCard> {
                     children: List<Widget>.generate(
                         sessionSn.data.length < 10 ? sessionSn.data.length : 10,
                         (i) => ListTile(
-                              leading: _getLeadingIcon(
-                                  sessionSn.data.values.elementAt(i)['status']),
-                              title: Text(_getDateFromTs(sessionSn.data.values
-                                      .elementAt(i)['proposed_timestamp']) ??
-                                  'err_missing_ts'),
-                              trailing: _getShowBtns(sessionSn.data.values
-                                      .elementAt(i)['approval'])
-                                  ? Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                          InkWell(
-                                              child: Container(
-                                                height: 34,
-                                                width: 64,
-                                                decoration: BoxDecoration(
-                                                    color: Colors.green,
-                                                    borderRadius:
-                                                        BorderRadius.all(
-                                                            Radius.circular(
-                                                                5))),
-                                                child: Icon(
-                                                  Icons.done,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                              onTap: () async {
-                                                setState(() {
-                                                  _isLoading = true;
-                                                });
-                                                await _fbUtil.sessions
-                                                    .setApproval(
-                                                        sessionSn.data.keys
-                                                            .elementAt(i),
-                                                        true);
-                                                setState(() {
-                                                  _isLoading = false;
-                                                });
-                                              }),
-                                          Container(
-                                            width: 5,
-                                          ),
-                                          InkWell(
-                                            child: Container(
-                                              height: 34,
-                                              width: 64,
-                                              decoration: BoxDecoration(
-                                                  color: Colors.red,
-                                                  borderRadius:
-                                                      BorderRadius.all(
-                                                          Radius.circular(5))),
-                                              child: Icon(
-                                                Icons.cancel,
-                                                color: Colors.white,
-                                              ),
+                              leading: _getLeadingIcon(sessionSn.data.values.elementAt(i)['status']),
+                              title: Text(_getDateFromTs(sessionSn.data.values.elementAt(i)['proposed_timestamp']) ?? 'err_missing_ts'),
+                              trailing: _getShowBtns(sessionSn.data.values.elementAt(i)['approval'])
+                                  ? Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
+                                      InkWell(
+                                          child: Container(
+                                            height: 34,
+                                            width: 64,
+                                            decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(5))),
+                                            child: Icon(
+                                              Icons.done,
+                                              color: Colors.white,
                                             ),
-                                            onTap: () async {
-                                              setState(() {
-                                                _isLoading = true;
-                                              });
-                                              await _fbUtil.sessions
-                                                  .setApproval(
-                                                      sessionSn.data.keys
-                                                          .elementAt(i),
-                                                      false);
-                                              setState(() {
-                                                _isLoading = false;
-                                              });
-                                            },
-                                          )
-                                        ])
+                                          ),
+                                          onTap: () async {
+                                            setState(() {
+                                              _isLoading = true;
+                                            });
+                                            await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(i), true);
+                                            setState(() {
+                                              _isLoading = false;
+                                            });
+                                          }),
+                                      Container(
+                                        width: 5,
+                                      ),
+                                      InkWell(
+                                        child: Container(
+                                          height: 34,
+                                          width: 64,
+                                          decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(5))),
+                                          child: Icon(
+                                            Icons.cancel,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        onTap: () async {
+                                          setState(() {
+                                            _isLoading = true;
+                                          });
+                                          await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(i), false);
+                                          setState(() {
+                                            _isLoading = false;
+                                          });
+                                        },
+                                      )
+                                    ])
                                   : null,
                             ))
                       ..insert(
                           0,
                           AppBar(
+                            backgroundColor: Colors.blue[800],
                             automaticallyImplyLeading: false,
                             centerTitle: true,
                             elevation: 0,
-                            leading:
-                                _isLoading ? CircularProgressIndicator() : null,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(12),
-                                    topRight: Radius.circular(12))),
+                            leading: _isLoading ? CircularProgressIndicator() : null,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
                             title: Text('Sessioni'),
                           )),
                   )),
@@ -127,15 +100,11 @@ class _ApprovalCardState extends State<ApprovalCard> {
     ts ??= 0;
     DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
     DateTime confrontDay = DateTime.now();
-    if (time.year == confrontDay.year &&
-        time.month == confrontDay.month &&
-        time.day == confrontDay.day) {
+    if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
       return 'Oggi alle ${time.hour}:${time.minute}';
     }
     confrontDay.subtract(Duration(days: 1));
-    if (time.year == confrontDay.year &&
-        time.month == confrontDay.month &&
-        time.day == confrontDay.day) {
+    if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
       return 'Ieri alle ${time.hour}:${time.minute}';
     }
     return '${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';

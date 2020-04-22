@@ -12,17 +12,13 @@ class SessionUtil {
 
   HttpsCallable _createSession;
 
-  Map<String, Map<dynamic, dynamic>> sessions =
-      Map<String, Map<dynamic, dynamic>>();
-  Map<String, Map<dynamic, dynamic>> ongoingSession =
-      Map<String, Map<dynamic, dynamic>>();
+  Map<String, Map<dynamic, dynamic>> sessions = Map<String, Map<dynamic, dynamic>>();
+  Map<String, Map<dynamic, dynamic>> ongoingSession = Map<String, Map<dynamic, dynamic>>();
 
-  StreamController<Map<String, Map<dynamic, dynamic>>> _sessionsController =
-      StreamController<Map<String, Map<dynamic, dynamic>>>();
+  StreamController<Map<String, Map<dynamic, dynamic>>> _sessionsController = StreamController<Map<String, Map<dynamic, dynamic>>>();
   Stream<Map<String, Map<dynamic, dynamic>>> onSessionChange;
 
-  StreamController<Map<String, Map<dynamic, dynamic>>> _ongoingController =
-      StreamController<Map<String, Map<dynamic, dynamic>>>();
+  StreamController<Map<String, Map<dynamic, dynamic>>> _ongoingController = StreamController<Map<String, Map<dynamic, dynamic>>>();
   Stream<Map<String, Map<dynamic, dynamic>>> onOngoingChange;
 
   SessionUtil(this._fbUtil) {
@@ -31,13 +27,9 @@ class SessionUtil {
 
     _createSession = _func.getHttpsCallable(functionName: 'createSession');
 
-    _fbDb.reference().child('sessions')
-      ..onChildAdded.listen((e) => _updateTransformer(e))
-      ..onChildChanged.listen((e) => _updateTransformer(e));
+    _fbDb.reference().child('sessions')..onChildAdded.listen((e) => _updateTransformer(e))..onChildChanged.listen((e) => _updateTransformer(e));
 
-    _fbDb.reference().child('ongoing')
-      ..onChildAdded.listen((e) => _ongoingUpdateTransformer(e))
-      ..onChildChanged.listen((e) => _ongoingUpdateTransformer(e));
+    _fbDb.reference().child('ongoing')..onChildAdded.listen((e) => _ongoingUpdateTransformer(e))..onChildChanged.listen((e) => _ongoingUpdateTransformer(e))..onChildRemoved.listen((e) => _ongoingResetTransformer(e));
   }
 
   void _updateTransformer(Event e) {
@@ -50,9 +42,12 @@ class SessionUtil {
     _ongoingController.sink.add(ongoingSession);
   }
 
-  Future<void> changeOngoingFromIndex(int uI, int pI, int value) async {
-    var uid = _fbUtil.users.users.keys.elementAt(uI);
-    var pid = _fbUtil.prizes.prizes.keys.elementAt(pI);
+  void _ongoingResetTransformer(Event e) {
+    ongoingSession = Map();
+    _ongoingController.sink.add(ongoingSession);
+  }
+
+  Future<void> changeOngoing(String uid, String pid, int value) async {
     int newVal;
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
@@ -61,18 +56,27 @@ class SessionUtil {
     newVal ??= (ongoingSession[uid][pid] ?? 0);
     newVal += value;
     if (newVal >= 0) {
-      await _fbDb.reference().child('ongoing/${uid}').update({pid: newVal});
+      await _fbDb.reference().child('ongoing/$uid').update({pid: newVal});
     }
   }
+  
+  Future<void> setEnabled(String uid, bool value) {
+    if (!ongoingSession.containsKey(uid)) {
+      ongoingSession[uid] = Map();
+    }
+    return _fbDb.reference().child('ongoing/$uid').update({'enabled': value});
+  }
 
-  Future<void> setApproval(String sid, bool value) => _fbDb
-      .reference()
-      .child('sessions/$sid/approval/${_fbUtil.currentUser.uid}')
-      .set(value);
+    Future<void> setOngoing(String uid, String pid, dynamic value) async {
+    if (!ongoingSession.containsKey(uid)) {
+      ongoingSession[uid] = Map();
+    }
+    await _fbDb.reference().child('ongoing/$uid').update({pid: value});
+  }
 
-  Future<void> uploadSession([dynamic session]) async =>
-      _createSession.call(session);
+  Future<void> setApproval(String sid, bool value) => _fbDb.reference().child('sessions/$sid/approval/${_fbUtil.currentUser.uid}').set(value);
 
-  Future<void> resetServerSession() async =>
-      _fbDb.reference().child('ongoing').remove();
+  Future<void> uploadSession([dynamic session]) async => _createSession.call(session);
+
+  Future<void> resetServerSession() async => _fbDb.reference().child('ongoing').remove();
 }

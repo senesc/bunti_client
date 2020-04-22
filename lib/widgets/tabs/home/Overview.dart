@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/Sqlite.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:bunti_client/widgets/ConfirmDialog.dart';
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
@@ -11,16 +11,10 @@ class OverviewPage extends StatefulWidget {
   _OverviewPageState createState() => _OverviewPageState();
 }
 
-class _OverviewPageState extends State<OverviewPage>
-    with SingleTickerProviderStateMixin {
+class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderStateMixin {
   FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
   int tabsNo;
-
-  @override
-  void initState() {
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,17 +26,9 @@ class _OverviewPageState extends State<OverviewPage>
           },
           label: Text('Chiudi'),
           icon: Icon(Icons.done),
+          backgroundColor: Colors.amber[600],
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        persistentFooterButtons: <Widget>[
-          IconButton(
-            icon: Icon(Icons.settings_backup_restore),
-            onPressed: () => setState(() {
-              _fbUtil.sessions.resetServerSession();
-            }),
-            tooltip: 'Azzera tutto',
-          )
-        ],
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         body: StreamBuilder(
             stream: _fbUtil.users.onUserChange,
             initialData: _fbUtil.users.users,
@@ -54,11 +40,9 @@ class _OverviewPageState extends State<OverviewPage>
                     children: <Widget>[
                       TabBar(
                         labelColor: Colors.black,
+                        indicatorColor: Colors.amber[600],
                         indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
-                        tabs: List<Tab>.generate(
-                            userSn.data.length,
-                            (i) => Tab(
-                                text: userSn.data.values.elementAt(i)['nick'])),
+                        tabs: List<Tab>.generate(userSn.data.length, (i) => Tab(text: userSn.data.values.elementAt(i)['nick'])),
                         unselectedLabelColor: Colors.grey.shade500,
                       ),
                       Expanded(
@@ -71,58 +55,10 @@ class _OverviewPageState extends State<OverviewPage>
                                     initialData: Map(),
                                     builder: (context, sessSn) {
                                       return TabBarView(
-                                        children:
-                                            List<Widget>.generate(tabsNo, (uI) {
+                                        children: List<Widget>.generate(tabsNo, (uI) {
+                                          String uid = userSn.data.keys.elementAt(uI);
                                           if ((prizeSn.data?.length ?? 0) > 0) {
-                                            return ListView(
-                                              children: List<Widget>.generate(
-                                                  prizeSn.data.length, (pI) {
-                                                return ListTile(
-                                                  title: Text(prizeSn
-                                                          .data.values
-                                                          .elementAt(
-                                                              pI)['name'] ??
-                                                      'err'),
-                                                  subtitle: Text(prizeSn
-                                                          .data.values
-                                                          .elementAt(
-                                                              pI)['value']
-                                                          .toString() ??
-                                                      'err'),
-                                                  trailing: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.end,
-                                                    children: <Widget>[
-                                                      IconButton(
-                                                          icon: Icon(
-                                                              Icons.remove),
-                                                          onPressed: () =>
-                                                              setState(() {
-                                                                _fbUtil.sessions
-                                                                    .changeOngoingFromIndex(
-                                                                        uI,
-                                                                        pI,
-                                                                        -1);
-                                                              })),
-                                                      Text(_safeGetCounter(uI,
-                                                          pI, prizeSn, sessSn)),
-                                                      IconButton(
-                                                          icon: Icon(Icons.add),
-                                                          onPressed: () =>
-                                                              setState(() {
-                                                                _fbUtil.sessions
-                                                                    .changeOngoingFromIndex(
-                                                                        uI,
-                                                                        pI,
-                                                                        1);
-                                                              }))
-                                                    ],
-                                                  ),
-                                                );
-                                              }),
-                                            );
+                                            return ListView(children: _buildList(uid, prizeSn, sessSn));
                                           } else {
                                             return Center(
                                               child: Text('Nessun premio'),
@@ -143,22 +79,71 @@ class _OverviewPageState extends State<OverviewPage>
             }));
   }
 
-  int _getCounter(int uI, int pI) {
-    return _fbUtil.sessions.sessions[_fbUtil.users.users.keys.elementAt(uI)] ==
-            null
-        ? 0
-        : _fbUtil.sessions.sessions[_fbUtil.users.users.keys.elementAt(uI)]
-                [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
-            0;
+  List<Widget> _buildList(String uid, AsyncSnapshot<Map> prizeSn, AsyncSnapshot<Map> sessSn) {
+    List<Widget> list;
+    if (((sessSn.data[uid] ?? Map())['enabled'] ?? false)) {
+      list = List<Widget>.generate(prizeSn.data.length, (pI) {
+        Map<dynamic, dynamic> prize = prizeSn.data[_fbUtil.prizes.sortedPids[pI]];
+        return ListTile(
+          title: Text(prize['name'] ?? 'err'),
+          subtitle: _getSubtText(prize['value'], prize['custom_subt']),
+          trailing: _getTrailing(uid, prize['pid'], prize, sessSn),
+        );
+      });
+    }
+    list ??= List<Widget>();
+    list.insert(
+        0,
+        ListTile(
+            title: Text('Partecipa?'),
+            trailing: Switch(
+              activeColor: Colors.amber[600],
+              value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,
+              onChanged: (nv) => _fbUtil.sessions.setEnabled(uid, nv),
+            )));
+    return list;
   }
 
-  String _safeGetCounter(
-      int uI, int pI, AsyncSnapshot prizeSn, AsyncSnapshot sessSn) {
-    return (sessSn.data[_fbUtil.users.users.keys.elementAt(uI)] == null
-            ? 0
-            : sessSn.data[_fbUtil.users.users.keys.elementAt(uI)]
-                    [_fbUtil.prizes.prizes.keys.elementAt(pI)] ??
-                0)
-        .toString();
+  dynamic _getCounter(String uid, String pid, AsyncSnapshot sessSn) => sessSn.data[uid] == null ? null : sessSn.data[uid][pid] ?? null;
+
+  Widget _getSubtText(int value, String customSubt) {
+    if (value != null) {
+      return Text("${value.toString() + ' ' + (value == 1 ? "punto" : "punti")}");
+    } else if (customSubt != null) {
+      return Text(customSubt);
+    } else {
+      return null;
+    }
+  }
+
+  Widget _getTrailing(String uid, String pid, Map<dynamic, dynamic> prize, AsyncSnapshot<Map> sessSn) {
+    if (prize['type'] == 'counter') {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: <Widget>[
+          IconButton(
+            icon: Icon(Icons.remove),
+            onPressed: () => setState(() {
+              _fbUtil.sessions.changeOngoing(uid, pid, -1);
+            }),
+          ),
+          Text((_getCounter(uid, pid, sessSn) ?? 0).toString()),
+          IconButton(
+              icon: Icon(Icons.add),
+              onPressed: () => setState(() {
+                    _fbUtil.sessions.changeOngoing(uid, pid, 1);
+                  }))
+        ],
+      );
+    } else if (prize['type'] == 'bool') {
+      return Switch(
+        activeColor: Colors.amber[600],
+        value: _getCounter(uid, pid, sessSn) ?? false,
+        onChanged: (val) {
+          _fbUtil.sessions.setOngoing(uid, pid, val);
+        },
+      );
+    }
   }
 }
