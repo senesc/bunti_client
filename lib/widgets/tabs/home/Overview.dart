@@ -58,17 +58,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                                         children: List<Widget>.generate(tabsNo, (uI) {
                                           String uid = userSn.data.keys.elementAt(uI);
                                           if ((prizeSn.data?.length ?? 0) > 0) {
-                                            return ListView(
-                                              children: List<Widget>.generate(prizeSn.data.length, (pI) {
-                                                String pid = prizeSn.data.keys.elementAt(uI);
-                                                Map<dynamic, dynamic> prize = prizeSn.data.values.elementAt(pI);
-                                                return ListTile(
-                                                  title: Text(prize['name'] ?? 'err'),
-                                                  subtitle: Text(_getSubt(prize['value'], prize['custom_subt'])),
-                                                  trailing: _getTrailing(uid, pid, prize, sessSn),
-                                                );
-                                              }),
-                                            );
+                                            return ListView(children: _buildList(uid, prizeSn, sessSn));
                                           } else {
                                             return Center(
                                               child: Text('Nessun premio'),
@@ -89,16 +79,40 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
             }));
   }
 
-  dynamic _getCounter(String uid, String pid, AsyncSnapshot sessSn) {
-    return sessSn.data[uid] == null ? null : sessSn.data[uid][pid] ?? null;
+  List<Widget> _buildList(String uid, AsyncSnapshot<Map> prizeSn, AsyncSnapshot<Map> sessSn) {
+    List<Widget> list;
+    if (((sessSn.data[uid] ?? Map())['enabled'] ?? false)) {
+      list = List<Widget>.generate(prizeSn.data.length, (pI) {
+        Map<dynamic, dynamic> prize = prizeSn.data[_fbUtil.prizes.sortedPids[pI]];
+        return ListTile(
+          title: Text(prize['name'] ?? 'err'),
+          subtitle: _getSubtText(prize['value'], prize['custom_subt']),
+          trailing: _getTrailing(uid, prize['pid'], prize, sessSn),
+        );
+      });
+    }
+    list ??= List<Widget>();
+    list.insert(
+        0,
+        ListTile(
+            title: Text('Partecipa?'),
+            trailing: Switch(
+              activeColor: Colors.amber[600],
+              value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,
+              onChanged: (nv) => _fbUtil.sessions.setEnabled(uid, nv),
+            )));
+    return list;
   }
 
-  String _getSubt(int value, String custom_subt) {
-    dev.log(value.toString());
+  dynamic _getCounter(String uid, String pid, AsyncSnapshot sessSn) => sessSn.data[uid] == null ? null : sessSn.data[uid][pid] ?? null;
+
+  Widget _getSubtText(int value, String customSubt) {
     if (value != null) {
-      return "${value.toString() + ' ' + (value == 1 ? "punto" : "punti")}";
+      return Text("${value.toString() + ' ' + (value == 1 ? "punto" : "punti")}");
+    } else if (customSubt != null) {
+      return Text(customSubt);
     } else {
-      return custom_subt ?? '';
+      return null;
     }
   }
 
@@ -124,9 +138,10 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
       );
     } else if (prize['type'] == 'bool') {
       return Switch(
+        activeColor: Colors.amber[600],
         value: _getCounter(uid, pid, sessSn) ?? false,
         onChanged: (val) {
-          _fbUtil.sessions.setOngoing(uid, pid, val, exclusive: prize['exclusive']);
+          _fbUtil.sessions.setOngoing(uid, pid, val);
         },
       );
     }
