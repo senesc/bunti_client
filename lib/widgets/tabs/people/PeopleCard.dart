@@ -13,7 +13,7 @@ class _PeopleCardState extends State<PeopleCard> {
   @override
   Widget build(BuildContext context) => Card(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: StreamBuilder<Map<dynamic, dynamic>>(
           stream: _fbUtil.users.onUserChange,
@@ -22,8 +22,8 @@ class _PeopleCardState extends State<PeopleCard> {
             if (userSn.data.length > 0) {
               return Container(
                 child: Column(
-                  children: List<Widget>.generate(userSn.data.values.length, (i) {
-                    Map<dynamic, dynamic> user = userSn.data.values.elementAt(i);
+                  children: List<Widget>.generate(userSn.data.values.length, (uI) {
+                    Map<dynamic, dynamic> user = userSn.data[_fbUtil.users.sortedUids[uI]];
                     return ListTile(
                       leading: user['profile_pic_url'] == null
                           ? Icon(Icons.account_circle)
@@ -31,10 +31,25 @@ class _PeopleCardState extends State<PeopleCard> {
                               child: CachedNetworkImage(
                               width: 48,
                               height: 48,
-                              imageUrl: userSn.data.values.elementAt(i)['profile_pic_url'],
+                              imageUrl: user['profile_pic_url'],
                             )),
                       title: Text("${user['onfire'] ? '🔥 ' : ''}${user['name'] ?? 'err'}"),
-                      trailing: Text(user['score'].toString() ?? 'err'),
+                      trailing: Container(
+                        width: 64,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Text(
+                              user['score'].toString() ?? 'err',
+                              style: TextStyle(color: Colors.blueAccent, fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              user['ranked_score'].toString() ?? 'err',
+                              style: TextStyle(color: Colors.blueAccent, fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
                       subtitle: Text(user['nick'] ?? 'defau'),
                     );
                   }),
