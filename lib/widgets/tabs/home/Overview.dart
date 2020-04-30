@@ -95,7 +95,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
     list.insert(
         0,
         ListTile(
-            title: Text('Partecipa?'),
+            title: Text('Partecipa?'), //TODO reset user session on disable (after confirm dialog)
             trailing: Switch(
               activeColor: Colors.amber[600],
               value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,

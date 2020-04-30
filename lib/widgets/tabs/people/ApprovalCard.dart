@@ -1,4 +1,5 @@
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'package:bunti_client/widgets/subviews/SessionView.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer' as dev;
 
@@ -25,57 +26,57 @@ class _ApprovalCardState extends State<ApprovalCard> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
-                    children: List<Widget>.generate(
-                        sessionSn.data.length < 10 ? sessionSn.data.length : 10,
-                        (i) => ListTile(
-                              leading: _getLeadingIcon(sessionSn.data.values.elementAt(i)['status']),
-                              title: Text(_getDateFromTs(sessionSn.data.values.elementAt(i)['proposed_timestamp']) ?? 'err_missing_ts'),
-                              trailing: _getShowBtns(sessionSn.data.values.elementAt(i)['approval'])
-                                  ? Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
-                                      InkWell(
-                                          child: Container(
-                                            height: 34,
-                                            width: 64,
-                                            decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(5))),
-                                            child: Icon(
-                                              Icons.done,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          onTap: () async {
-                                            setState(() {
-                                              _isLoading = true;
-                                            });
-                                            await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(i), true);
-                                            setState(() {
-                                              _isLoading = false;
-                                            });
-                                          }),
-                                      Container(
-                                        width: 5,
+                    children: List<Widget>.generate(sessionSn.data.length < 10 ? sessionSn.data.length : 10, (sI) {
+                      Map session = sessionSn.data.values.elementAt(sI);
+                      return ListTile(
+                        leading: _getLeadingIcon(session['status']),
+                        title: Text(_getDateFromTs(session['proposed_timestamp']) ?? 'err_missing_ts'),
+                        trailing: _getShowBtns(session['approval'])
+                            ? Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
+                                InkWell(
+                                    child: Container(
+                                      height: 34,
+                                      width: 64,
+                                      decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(5))),
+                                      child: Icon(
+                                        Icons.done,
+                                        color: Colors.white,
                                       ),
-                                      InkWell(
-                                        child: Container(
-                                          height: 34,
-                                          width: 64,
-                                          decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(5))),
-                                          child: Icon(
-                                            Icons.cancel,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                        onTap: () async {
-                                          setState(() {
-                                            _isLoading = true;
-                                          });
-                                          await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(i), false);
-                                          setState(() {
-                                            _isLoading = false;
-                                          });
-                                        },
-                                      )
-                                    ])
-                                  : null,
+                                    ),
+                                    onTap: () async {
+                                      setState(() {
+                                        _isLoading = true;
+                                      });
+                                      await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(sI), true);
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }),
+                                Container(
+                                  width: 5,
+                                ),
+                                InkWell(
+                                  child: Container(
+                                    height: 34,
+                                    width: 64,
+                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(5))),
+                                    child: Icon(
+                                      Icons.cancel,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  onTap: () async {
+                                    setState(() {
+                                      _isLoading = true;
+                                    });
+                                    await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(sI), false);
+                                    setState(() {
+                                      _isLoading = false;
+                                    });
+                                  },
+                                )
+                              ])
+                            : null,
                             ))
                       ..insert(
                           0,
