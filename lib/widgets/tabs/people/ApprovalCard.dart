@@ -77,7 +77,9 @@ class _ApprovalCardState extends State<ApprovalCard> {
                                 )
                               ])
                             : null,
-                            ))
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SessionView(session['sid']))),
+                      );
+                    })
                       ..insert(
                           0,
                           AppBar(
