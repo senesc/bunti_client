@@ -37,8 +37,8 @@ class PrizeUtil {
     prizes[e.snapshot.key]['pid'] ??= e.snapshot.key;
     prizes[e.snapshot.key]['index'] ??= -999;
     if (!sortedPids.contains(e.snapshot.key)) {
-    sortedPids.add(e.snapshot.key);
-    sortedPids.sort((p1, p2) => prizes[p1]['index'] - prizes[p2]['index']);
+      sortedPids.add(e.snapshot.key);
+      sortedPids.sort((p1, p2) => prizes[p1]['index'] - prizes[p2]['index']);
     }
     _prizeController.sink.add(prizes);
   }

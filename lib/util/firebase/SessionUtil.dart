@@ -34,6 +34,7 @@ class SessionUtil {
 
   void _updateTransformer(Event e) {
     sessions[e.snapshot.key.toString()] = e.snapshot.value;
+    sessions[e.snapshot.key.toString()]['sid'] = e.snapshot.key;
     _sessionsController.sink.add(sessions);
   }
 
@@ -59,7 +60,7 @@ class SessionUtil {
       await _fbDb.reference().child('ongoing/$uid').update({pid: newVal});
     }
   }
-  
+
   Future<void> setEnabled(String uid, bool value) {
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
@@ -67,7 +68,7 @@ class SessionUtil {
     return _fbDb.reference().child('ongoing/$uid').update({'enabled': value});
   }
 
-    Future<void> setOngoing(String uid, String pid, dynamic value) async {
+  Future<void> setOngoing(String uid, String pid, dynamic value) async {
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
     }
