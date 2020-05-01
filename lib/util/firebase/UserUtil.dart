@@ -16,6 +16,7 @@ class UserUtil {
   Stream<Map<dynamic, dynamic>> onUserChange;
 
   Map<dynamic, dynamic> users = Map();
+  List<String> sortedUids = List<String>();
 
   UserUtil(this._fbUtil) {
     onUserChange = _userController.stream.asBroadcastStream();
@@ -63,6 +64,11 @@ class UserUtil {
   Future<void> _updateTransformer(Event e) async {
     users[e.snapshot.key] = e.snapshot.value;
     users[e.snapshot.key]['profile_pic_url'] = await _getProfilePic(e.snapshot.key);
+    users[e.snapshot.key]['uid'] = e.snapshot.key;
+    if (!sortedUids.contains(e.snapshot.key)) {
+      sortedUids.add(e.snapshot.key);
+      sortedUids.sort((p1, p2) => users[p2]['score'] - users[p1]['score']);
+    }
     _userController.sink.add(users);
   }
 }
