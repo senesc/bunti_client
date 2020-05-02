@@ -44,8 +44,19 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
     return Scaffold(
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
-            _fbUtil.sessions.uploadSession();
-            Vibration.vibrate();
+            if (_fbUtil.sessions.ongoingSession.entries.any((usS) => usS.value.entries.any((prS) => (prS.key != 'enabled' && prS.value > 0)))) {
+              _fbUtil.sessions.ongoingSession.forEach((k, v) {
+                v.removeWhere((k, v) => v == 0);
+              });
+              _fbUtil.sessions.uploadSession();
+              Vibration.vibrate();
+            } else {
+              Scaffold.of(context).showSnackBar(SnackBar(
+                content: Text('Sessione vuota'),
+                behavior: SnackBarBehavior.fixed,
+                duration: Duration(seconds: 1),
+              ));
+            }
           },
           label: Text('Chiudi'),
           icon: Icon(Icons.done),

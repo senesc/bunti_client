@@ -139,7 +139,6 @@ class _SessionViewState extends State<SessionView> {
       child: Padding(
         padding: EdgeInsets.all(12),
         child: Wrap(
-          //TODO add protection from saving empty session, and remove not enabled on server when pushed and on client when disabling too
           children: _session['session']?.keys?.map<Widget>((k) => _buildAvatar(k))?.toList(),
         ),
       ),
