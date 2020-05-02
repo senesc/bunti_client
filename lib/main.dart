@@ -7,13 +7,14 @@ import 'package:bunti_client/widgets/Drawer.dart';
 import 'package:bunti_client/widgets/UpdateDialog.dart';
 import 'package:bunti_client/widgets/menus/Login.dart';
 import 'package:bunti_client/widgets/menus/Profile.dart';
-import 'package:bunti_client/widgets/tabs/DebugActions.dart';
 import 'package:bunti_client/widgets/tabs/home/Overview.dart';
 import 'package:bunti_client/widgets/tabs/people/People.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
+
+import 'widgets/tabs/sessions/SessionPage.dart';
 
 void main() => runApp(Phoenix(child: MyApp()));
 
@@ -132,8 +133,8 @@ class _MainPageState extends State<MainPage> {
         bottomNavigationBar: BottomNavigationBar(
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(title: Text('Rimasti'), icon: Icon(Icons.people), backgroundColor: _currentAccent),
-            BottomNavigationBarItem(title: Text('Home'), icon: Icon(Icons.home), backgroundColor: _currentAccent),
-            BottomNavigationBarItem(title: Text('Altro'), icon: Icon(Icons.control_point_duplicate), backgroundColor: _currentAccent),
+            BottomNavigationBarItem(title: Text('Sessione corrente'), icon: Icon(Icons.edit), backgroundColor: _currentAccent),
+            BottomNavigationBarItem(title: Text('Sessioni'), icon: Icon(Icons.list), backgroundColor: _currentAccent),
           ],
           currentIndex: index,
           onTap: (i) => setState(() {
@@ -142,7 +143,7 @@ class _MainPageState extends State<MainPage> {
           }),
           type: BottomNavigationBarType.shifting,
         ),
-        body: [PeoplePage(), OverviewPage(), DebugActionsPage()][index],
+        body: [PeoplePage(), OverviewPage(), SessionPage()][index],
       );
     }
     return SafeArea(
