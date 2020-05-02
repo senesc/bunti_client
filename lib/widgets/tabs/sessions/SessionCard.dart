@@ -3,12 +3,12 @@ import 'package:bunti_client/widgets/subviews/SessionView.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer' as dev;
 
-class ApprovalCard extends StatefulWidget {
+class SessionCard extends StatefulWidget {
   @override
-  _ApprovalCardState createState() => _ApprovalCardState();
+  _SessionCardState createState() => _SessionCardState();
 }
 
-class _ApprovalCardState extends State<ApprovalCard> {
+class _SessionCardState extends State<SessionCard> {
   final FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
   bool _isLoading = false;
@@ -83,7 +83,7 @@ class _ApprovalCardState extends State<ApprovalCard> {
                       ..insert(
                           0,
                           AppBar(
-                            backgroundColor: Colors.blue[800],
+                            backgroundColor: Colors.green[600],
                             automaticallyImplyLeading: false,
                             centerTitle: true,
                             elevation: 0,
