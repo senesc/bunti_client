@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
 import '../../../util/MyColors.dart';
+import '../../../util/firebase/FirebaseSingleton.dart';
+import '../../ConfirmDialog.dart';
 
 class OverviewPage extends StatefulWidget {
   @override
@@ -16,7 +18,29 @@ class OverviewPage extends StatefulWidget {
 class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderStateMixin {
   FirebaseUtil _fbUtil = FirebaseUtil.getInstance();
 
+  List<StreamSubscription> _subs = List<StreamSubscription>();
   int tabsNo;
+
+  @override
+  void initState() {
+    tabsNo = _fbUtil.users.users?.length;
+    _subs.add(_fbUtil.users.onUserChange.listen((u) {
+      if (u.length != tabsNo) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          setState(() {
+            tabsNo = _fbUtil.users.users.length;
+          });
+        });
+      }
+    }));
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _subs.forEach((sub) async => await sub.cancel());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,20 +55,17 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
           backgroundColor: MyColors.mainScreenColors[1],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        body: StreamBuilder(
-            stream: _fbUtil.users.onUserChange,
-            initialData: _fbUtil.users.users,
-            builder: (context, userSn) {
-              if (userSn.hasData) {
+        body: Builder(builder: (context) {
+          if (_fbUtil.users.users != null && _fbUtil.users.users.length > 1) {
                 return DefaultTabController(
-                  length: tabsNo = userSn.data.length,
+              length: tabsNo,
                   child: Column(
                     children: <Widget>[
                       TabBar(
                         labelColor: Colors.black,
                         indicatorColor: MyColors.mainScreenColors[1],
                         indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
-                        tabs: List<Tab>.generate(userSn.data.length, (i) => Tab(text: userSn.data.values.elementAt(i)['nick'])),
+                    tabs: List<Tab>.generate(_fbUtil.users.users.length, (i) => Tab(text: _fbUtil.users.users.values.elementAt(i)['nick'])),
                         unselectedLabelColor: Colors.grey.shade500,
                       ),
                       Expanded(
@@ -58,12 +79,12 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                                     builder: (context, sessSn) {
                                       return TabBarView(
                                         children: List<Widget>.generate(tabsNo, (uI) {
-                                          String uid = userSn.data.keys.elementAt(uI);
+                                      String uid = _fbUtil.users.users.keys.elementAt(uI);
                                           if ((prizeSn.data?.length ?? 0) > 0) {
                                             return ListView(children: _buildList(uid, prizeSn, sessSn));
                                           } else {
                                             return Center(
-                                              child: Text('Nessun premio'),
+                                          child: Text('Caricamento'),
                                             );
                                           }
                                         }),
