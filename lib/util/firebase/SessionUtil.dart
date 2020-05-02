@@ -81,7 +81,7 @@ class SessionUtil {
 
   Future<void> setApproval(String sid, bool value) => _fbDb.reference().child('sessions/$sid/approval/${_fbUtil.currentUser.uid}').set(value);
 
-  Future<void> uploadSession([dynamic session]) async => _createSession.call(session);
+  Future<void> uploadSession([dynamic session]) async => _createSession.call(session ?? ongoingSession);
 
   Future<void> resetServerSession([String uid]) async {
     if (uid != null) {

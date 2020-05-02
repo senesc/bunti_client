@@ -44,18 +44,26 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
     return Scaffold(
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
-            if (_fbUtil.sessions.ongoingSession.entries.any((usS) => usS.value.entries.any((prS) => (prS.key != 'enabled' && prS.value > 0)))) {
-              _fbUtil.sessions.ongoingSession.forEach((k, v) {
-                v.removeWhere((k, v) => v == 0);
-              });
-              _fbUtil.sessions.uploadSession();
-              Vibration.vibrate();
-            } else {
+            Iterable<MapEntry> participants = _fbUtil.sessions.ongoingSession.entries.where((usS) => usS.value.entries.any((prS) => (prS.key == 'enabled' && prS.value == true)));
+            if (participants.length == 0) {
               Scaffold.of(context).showSnackBar(SnackBar(
                 content: Text('Sessione vuota'),
                 behavior: SnackBarBehavior.fixed,
                 duration: Duration(seconds: 1),
               ));
+            } else if (participants.length < 3) {
+              //TODO change to 3 for production
+              Scaffold.of(context).showSnackBar(SnackBar(
+                content: Text('Devono esserci almeno tre partecipanti'),
+                behavior: SnackBarBehavior.fixed,
+                duration: Duration(seconds: 1),
+              ));
+            } else {
+              _fbUtil.sessions.ongoingSession.forEach((k, v) {
+                v.removeWhere((k, v) => v == 0);
+              });
+              _fbUtil.sessions.uploadSession();
+              Vibration.vibrate();
             }
           },
           label: Text('Chiudi'),

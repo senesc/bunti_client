@@ -212,13 +212,7 @@ class _SessionViewState extends State<SessionView> {
     return list;
   }
 
-  bool _canApprove(Map session) {
-    if (session['status'] == 'approved' || ((session['approval']?.containsKey(_fbUtil.currentUser.uid) ?? false) && session['session'][_fbUtil.currentUser.uid]['enabled'] ?? false)) {
-      return false;
-    } else {
-      return true;
-    }
-  }
+  bool _canApprove(Map session) => !(session['status'] == 'approved' || (session['approval'].containsKey(_fbUtil.currentUser.uid) && session['participants'].contains(_fbUtil.currentUser.uid)));
 
   String _getSessionText(Map session) {
     if (session['status'] == 'pending') {
