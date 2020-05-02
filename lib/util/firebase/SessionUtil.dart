@@ -29,7 +29,7 @@ class SessionUtil {
 
     _fbDb.reference().child('sessions')..onChildAdded.listen((e) => _updateTransformer(e))..onChildChanged.listen((e) => _updateTransformer(e));
 
-    _fbDb.reference().child('ongoing')..onChildAdded.listen((e) => _ongoingUpdateTransformer(e))..onChildChanged.listen((e) => _ongoingUpdateTransformer(e))..onChildRemoved.listen((e) => _ongoingResetTransformer(e));
+    _fbDb.reference().child('ongoing')..onChildAdded.listen((e) => _ongoingUpdateTransformer(e))..onChildChanged.listen((e) => _ongoingUpdateTransformer(e))..onChildRemoved.listen((e) => _ongoingDeleteTransformer(e));
   }
 
   void _updateTransformer(Event e) {
@@ -43,8 +43,8 @@ class SessionUtil {
     _ongoingController.sink.add(ongoingSession);
   }
 
-  void _ongoingResetTransformer(Event e) {
-    ongoingSession = Map();
+  void _ongoingDeleteTransformer(Event e) {
+    ongoingSession.remove(e.snapshot.key);
     _ongoingController.sink.add(ongoingSession);
   }
 
@@ -65,7 +65,11 @@ class SessionUtil {
     if (!ongoingSession.containsKey(uid)) {
       ongoingSession[uid] = Map();
     }
-    return _fbDb.reference().child('ongoing/$uid').update({'enabled': value});
+    if (value == false) {
+      return resetServerSession(uid);
+    } else {
+      return _fbDb.reference().child('ongoing/$uid').update({'enabled': value});
+    }
   }
 
   Future<void> setOngoing(String uid, String pid, dynamic value) async {
@@ -79,5 +83,11 @@ class SessionUtil {
 
   Future<void> uploadSession([dynamic session]) async => _createSession.call(session);
 
-  Future<void> resetServerSession() async => _fbDb.reference().child('ongoing').remove();
+  Future<void> resetServerSession([String uid]) async {
+    if (uid != null) {
+      return _fbDb.reference().child('ongoing/${uid}').remove();
+    } else {
+      return _fbDb.reference().child('ongoing').remove();
+    }
+  }
 }

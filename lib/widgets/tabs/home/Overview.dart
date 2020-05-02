@@ -115,11 +115,25 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
     list.insert(
         0,
         ListTile(
-            title: Text('Partecipa?'), //TODO reset user session on disable (after confirm dialog)
+            title: Text('Partecipa?'),
             trailing: Switch(
               activeColor: MyColors.mainScreenColors[1],
               value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,
-              onChanged: (nv) => _fbUtil.sessions.setEnabled(uid, nv),
+              onChanged: (nv) async {
+                if (!nv && (sessSn.data[uid] ?? Map()).entries.any((en) => en.key != 'enabled')) {
+                  var c = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => ConfirmDialog(
+                            title: "Sei sicuro?",
+                            description: "Stai per resettare la sessione di ${_fbUtil.users.users[uid]['name']}",
+                          ));
+                  if (!c ?? true) {
+                    return;
+                  }
+                }
+                await _fbUtil.sessions.setEnabled(uid, nv);
+                setState(() {});
+              },
             )));
     return list;
   }
