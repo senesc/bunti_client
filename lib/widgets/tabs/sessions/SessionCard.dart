@@ -31,52 +31,6 @@ class _SessionCardState extends State<SessionCard> {
                       return ListTile(
                         leading: _getLeadingIcon(session['status']),
                         title: Text(_getDateFromTs(session['proposed_timestamp']) ?? 'err_missing_ts'),
-                        trailing: _getShowBtns(session['approval'])
-                            ? Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
-                                InkWell(
-                                    child: Container(
-                                      height: 34,
-                                      width: 64,
-                                      decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(5))),
-                                      child: Icon(
-                                        Icons.done,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    onTap: () async {
-                                      setState(() {
-                                        _isLoading = true;
-                                      });
-                                      await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(sI), true);
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                    }),
-                                Container(
-                                  width: 5,
-                                ),
-                                InkWell(
-                                  child: Container(
-                                    height: 34,
-                                    width: 64,
-                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(5))),
-                                    child: Icon(
-                                      Icons.cancel,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  onTap: () async {
-                                    setState(() {
-                                      _isLoading = true;
-                                    });
-                                    await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(sI), false);
-                                    setState(() {
-                                      _isLoading = false;
-                                    });
-                                  },
-                                )
-                              ])
-                            : null,
                         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SessionView(session['sid']))),
                       );
                     })
@@ -131,9 +85,5 @@ class _SessionCardState extends State<SessionCard> {
         return Icon(Icons.device_unknown);
         break;
     }
-  }
-
-  bool _getShowBtns(Map approval) {
-    return !(approval?.containsKey(_fbUtil.currentUser.uid) ?? false);
   }
 }
