@@ -17,8 +17,8 @@ class UpdateDialogState extends State<UpdateDialog> {
 
   @override
   void initState() {
-    super.initState();
     _dontShowAgain = widget.initialValue;
+    super.initState();
   }
 
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class UpdateDialogState extends State<UpdateDialog> {
             Padding(
               padding: EdgeInsets.fromLTRB(13, 20, 13, 7),
               child: Text(
-                'Apri App Distribution per aggiornare alla versione ${widget.newVersion}',
+                'Vuoi aggiornare alla versione ${widget.newVersion}?',
                 style: TextStyle(fontSize: 16),
               ),
             ),

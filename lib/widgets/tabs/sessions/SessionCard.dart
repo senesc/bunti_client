@@ -104,11 +104,11 @@ class _SessionCardState extends State<SessionCard> {
     DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
     DateTime confrontDay = DateTime.now();
     if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Oggi alle ${time.hour}:${time.minute}';
+      return 'Oggi alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
     }
     confrontDay.subtract(Duration(days: 1));
     if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Ieri alle ${time.hour}:${time.minute}';
+      return 'Ieri alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
     }
     return '${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }

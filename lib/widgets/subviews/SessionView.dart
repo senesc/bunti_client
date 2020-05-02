@@ -146,8 +146,6 @@ class _SessionViewState extends State<SessionView> {
     );
   }
 
-  //TODO add a lot of consts
-
   Widget _buildAvatar(String uid) {
     return Builder(
       builder: (context) => Padding(
@@ -218,11 +216,10 @@ class _SessionViewState extends State<SessionView> {
   List<Widget> _buildUserPrizeList(String uid) {
     List<Widget> list = List<Widget>();
     _session['session'][uid].forEach((k, v) {
-      if (_fbUtil.prizes.prizes[k] == null || (_fbUtil.prizes.prizes[k]['type'] == 'counter' && v != 0)) {
-        //TODO remove debug
+      if (_fbUtil.prizes.prizes[k]['type'] == 'counter' && v != 0) {
         list.add(ListTile(
           title: Text((_fbUtil.prizes.prizes[k] ?? Map())['name'] ?? 'err'),
-          leading: Icon(Icons.toys),
+          leading: Icon(Icons.radio_button_checked),
           trailing: Text(v.toString() ?? 'err'),
         ));
       }
@@ -236,7 +233,6 @@ class _SessionViewState extends State<SessionView> {
     } else {
       return true;
     }
-    //TODO update other similar method in approvalcard.
   }
 
   String _getSessionText(Map session) {
@@ -248,7 +244,7 @@ class _SessionViewState extends State<SessionView> {
         DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
         DateTime confrontDay = DateTime.now();
         if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-          return 'Approvata oggi alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}'; //TODO update .toString().padLeft(2, '0') in other similar
+          return 'Approvata oggi alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
         }
         confrontDay.subtract(Duration(days: 1));
         if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
