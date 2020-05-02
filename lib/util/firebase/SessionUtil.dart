@@ -85,7 +85,7 @@ class SessionUtil {
 
   Future<void> resetServerSession([String uid]) async {
     if (uid != null) {
-      return _fbDb.reference().child('ongoing/${uid}').remove();
+      return _fbDb.reference().child('ongoing/$uid').remove();
     } else {
       return _fbDb.reference().child('ongoing').remove();
     }

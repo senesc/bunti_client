@@ -94,20 +94,6 @@ class _SessionViewState extends State<SessionView> {
     );
   }
 
-  String _getProposedDateFromTs(int ts) {
-    ts ??= 0;
-    DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
-    DateTime confrontDay = DateTime.now();
-    if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Sessione di oggi alle ${time.hour}:${time.minute}';
-    }
-    confrontDay.subtract(Duration(days: 1));
-    if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Sessione di ieri alle ${time.hour}:${time.minute}';
-    }
-    return 'Sessione del ${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-  }
-
   Widget _buildInfoTable() {
     return Card(
         shape: RoundedRectangleBorder(
@@ -227,7 +213,7 @@ class _SessionViewState extends State<SessionView> {
   }
 
   bool _canApprove(Map session) {
-    if (session['status'] == 'approved' || (session['approval']?.containsKey(_fbUtil.currentUser.uid) ?? false && session['session'][_fbUtil.currentUser.uid]['enabled'] ?? false)) {
+    if (session['status'] == 'approved' || ((session['approval']?.containsKey(_fbUtil.currentUser.uid) ?? false) && session['session'][_fbUtil.currentUser.uid]['enabled'] ?? false)) {
       return false;
     } else {
       return true;

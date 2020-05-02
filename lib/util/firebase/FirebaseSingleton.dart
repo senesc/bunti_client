@@ -70,7 +70,5 @@ class FirebaseUtil {
       REMOTE CONFIG FUNCTIONS
   */
 
-  Future<dynamic> getConfig(String name) async {
-    return (await FirebaseDatabase.instance.reference().child('config/${name}').once()).value;
-  }
+  Future<dynamic> getConfig(String name) async => (await FirebaseDatabase.instance.reference().child('config/$name').once()).value;
 }

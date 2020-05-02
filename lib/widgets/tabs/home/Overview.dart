@@ -189,6 +189,8 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
           _fbUtil.sessions.setOngoing(uid, pid, val);
         },
       );
+    } else {
+      return null;
     }
   }
 }
