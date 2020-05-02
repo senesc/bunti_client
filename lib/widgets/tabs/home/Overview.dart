@@ -46,13 +46,13 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                         unselectedLabelColor: Colors.grey.shade500,
                       ),
                       Expanded(
-                          child: StreamBuilder<Map<dynamic, dynamic>>(
+                          child: StreamBuilder<Map>(
                               stream: _fbUtil.prizes.onPrizeChange,
                               initialData: _fbUtil.prizes.prizes,
                               builder: (context, prizeSn) {
-                                return StreamBuilder<Map<dynamic, dynamic>>(
+                                return StreamBuilder<Map>(
                                     stream: _fbUtil.sessions.onOngoingChange,
-                                    initialData: Map(),
+                                    initialData: _fbUtil.sessions.ongoingSession,
                                     builder: (context, sessSn) {
                                       return TabBarView(
                                         children: List<Widget>.generate(tabsNo, (uI) {
