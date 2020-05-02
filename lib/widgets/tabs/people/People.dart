@@ -1,4 +1,4 @@
-import 'package:bunti_client/widgets/tabs/people/PeopleCard.dart';
+import 'PeopleCard.dart';
 import 'package:flutter/material.dart';
 
 class PeoplePage extends StatelessWidget {

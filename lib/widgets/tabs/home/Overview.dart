@@ -1,8 +1,5 @@
 import 'dart:async';
-import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
-import 'package:bunti_client/widgets/ConfirmDialog.dart';
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
@@ -57,49 +54,49 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         body: Builder(builder: (context) {
           if (_fbUtil.users.users != null && _fbUtil.users.users.length > 1) {
-                return DefaultTabController(
+            return DefaultTabController(
               length: tabsNo,
-                  child: Column(
-                    children: <Widget>[
-                      TabBar(
-                        labelColor: Colors.black,
-                        indicatorColor: MyColors.mainScreenColors[1],
-                        indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
+              child: Column(
+                children: <Widget>[
+                  TabBar(
+                    labelColor: Colors.black,
+                    indicatorColor: MyColors.mainScreenColors[1],
+                    indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
                     tabs: List<Tab>.generate(_fbUtil.users.users.length, (i) => Tab(text: _fbUtil.users.users.values.elementAt(i)['nick'])),
-                        unselectedLabelColor: Colors.grey.shade500,
-                      ),
-                      Expanded(
-                          child: StreamBuilder<Map>(
-                              stream: _fbUtil.prizes.onPrizeChange,
-                              initialData: _fbUtil.prizes.prizes,
-                              builder: (context, prizeSn) {
-                                return StreamBuilder<Map>(
-                                    stream: _fbUtil.sessions.onOngoingChange,
-                                    initialData: _fbUtil.sessions.ongoingSession,
-                                    builder: (context, sessSn) {
-                                      return TabBarView(
-                                        children: List<Widget>.generate(tabsNo, (uI) {
-                                      String uid = _fbUtil.users.users.keys.elementAt(uI);
-                                          if ((prizeSn.data?.length ?? 0) > 0) {
-                                            return ListView(children: _buildList(uid, prizeSn, sessSn));
-                                          } else {
-                                            return Center(
-                                          child: Text('Caricamento'),
-                                            );
-                                          }
-                                        }),
-                                      );
-                                    });
-                              }))
-                    ],
+                    unselectedLabelColor: Colors.grey.shade500,
                   ),
-                );
-              } else {
-                return Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
-            }));
+                  Expanded(
+                      child: StreamBuilder<Map>(
+                          stream: _fbUtil.prizes.onPrizeChange,
+                          initialData: _fbUtil.prizes.prizes,
+                          builder: (context, prizeSn) {
+                            return StreamBuilder<Map>(
+                                stream: _fbUtil.sessions.onOngoingChange,
+                                initialData: _fbUtil.sessions.ongoingSession,
+                                builder: (context, sessSn) {
+                                  return TabBarView(
+                                    children: List<Widget>.generate(tabsNo, (uI) {
+                                      String uid = _fbUtil.users.users.keys.elementAt(uI);
+                                      if ((prizeSn.data?.length ?? 0) > 0) {
+                                        return ListView(children: _buildList(uid, prizeSn, sessSn));
+                                      } else {
+                                        return Center(
+                                          child: Text('Caricamento'),
+                                        );
+                                      }
+                                    }),
+                                  );
+                                });
+                          }))
+                ],
+              ),
+            );
+          } else {
+            return Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+        }));
   }
 
   List<Widget> _buildList(String uid, AsyncSnapshot<Map> prizeSn, AsyncSnapshot<Map> sessSn) {

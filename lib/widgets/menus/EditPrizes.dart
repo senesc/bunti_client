@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import '../../util/firebase/FirebaseSingleton.dart';
 import 'package:flutter/material.dart';
 
 class EditPrizeList extends StatefulWidget {

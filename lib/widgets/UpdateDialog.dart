@@ -1,4 +1,4 @@
-import 'package:bunti_client/util/PreferencesSingleton.dart';
+import '../util/PreferencesSingleton.dart';
 import 'package:flutter/material.dart';
 
 class UpdateDialog extends StatefulWidget {

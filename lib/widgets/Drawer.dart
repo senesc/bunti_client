@@ -1,6 +1,6 @@
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
-import 'package:bunti_client/widgets/ConfirmDialog.dart';
-import 'package:bunti_client/widgets/menus/Settings.dart';
+import '../util/firebase/FirebaseSingleton.dart';
+import '../widgets/ConfirmDialog.dart';
+import '../widgets/menus/Settings.dart';
 import 'package:flutter/material.dart';
 
 class MyDrawer extends StatelessWidget {

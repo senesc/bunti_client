@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/PreferencesSingleton.dart';
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
-import 'package:bunti_client/widgets/Drawer.dart';
-import 'package:bunti_client/widgets/UpdateDialog.dart';
-import 'package:bunti_client/widgets/menus/Login.dart';
-import 'package:bunti_client/widgets/menus/Profile.dart';
-import 'package:bunti_client/widgets/tabs/home/Overview.dart';
-import 'package:bunti_client/widgets/tabs/people/People.dart';
+import 'util/PreferencesSingleton.dart';
+import 'util/firebase/FirebaseSingleton.dart';
+import 'widgets/Drawer.dart';
+import 'widgets/UpdateDialog.dart';
+import 'widgets/menus/Login.dart';
+import 'widgets/menus/Profile.dart';
+import 'widgets/tabs/home/Overview.dart';
+import 'widgets/tabs/people/People.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

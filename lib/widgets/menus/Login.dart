@@ -1,6 +1,6 @@
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import '../../util/firebase/FirebaseSingleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';

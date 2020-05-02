@@ -1,5 +1,5 @@
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
-import 'package:bunti_client/widgets/subviews/SessionView.dart';
+import '../../../util/firebase/FirebaseSingleton.dart';
+import '../../subviews/SessionView.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer' as dev;
 
