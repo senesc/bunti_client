@@ -5,6 +5,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
 
+import '../../util/MyColors.dart';
+
 class SessionView extends StatefulWidget {
   final String sid;
 
@@ -51,7 +53,7 @@ class _SessionViewState extends State<SessionView> {
           'Sessione',
         ),
         automaticallyImplyLeading: true,
-        backgroundColor: Colors.brown,
+        backgroundColor: MyColors.mainScreenColors[2],
       ),
       body: Column(
           children: List<Widget>()

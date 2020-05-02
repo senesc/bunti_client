@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
 
+import 'util/MyColors.dart';
 import 'widgets/tabs/sessions/SessionPage.dart';
 
 void main() => runApp(Phoenix(child: MyApp()));
@@ -47,7 +48,6 @@ class _MainPageState extends State<MainPage> {
   final PreferencesUtil _prefUtil = PreferencesUtil.getInstance;
 
   int index = 1;
-  List<Color> _accents = [Colors.blue[800], Colors.amber[600], Colors.green[600]];
   Color _currentAccent;
 
   String proPicUrl;
@@ -56,7 +56,7 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     super.initState();
-    _currentAccent = _accents[index];
+    _currentAccent = MyColors.mainScreenColors[index];
 
     _userSub = _fbUtil.users.onUserChange.listen((users) {
       if (users[_fbUtil.currentUser.uid]['profile_pic_url'] != proPicUrl) {
@@ -139,7 +139,7 @@ class _MainPageState extends State<MainPage> {
           currentIndex: index,
           onTap: (i) => setState(() {
             index = i;
-            _currentAccent = _accents[i];
+            _currentAccent = MyColors.mainScreenColors[i];
           }),
           type: BottomNavigationBarType.shifting,
         ),

@@ -6,6 +6,8 @@ import 'package:bunti_client/widgets/ConfirmDialog.dart';
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
+import '../../../util/MyColors.dart';
+
 class OverviewPage extends StatefulWidget {
   @override
   _OverviewPageState createState() => _OverviewPageState();
@@ -26,7 +28,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
           },
           label: Text('Chiudi'),
           icon: Icon(Icons.done),
-          backgroundColor: Colors.amber[600],
+          backgroundColor: MyColors.mainScreenColors[1],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         body: StreamBuilder(
@@ -40,7 +42,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                     children: <Widget>[
                       TabBar(
                         labelColor: Colors.black,
-                        indicatorColor: Colors.amber[600],
+                        indicatorColor: MyColors.mainScreenColors[1],
                         indicatorPadding: EdgeInsets.symmetric(horizontal: 35),
                         tabs: List<Tab>.generate(userSn.data.length, (i) => Tab(text: userSn.data.values.elementAt(i)['nick'])),
                         unselectedLabelColor: Colors.grey.shade500,
@@ -97,7 +99,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
         ListTile(
             title: Text('Partecipa?'), //TODO reset user session on disable (after confirm dialog)
             trailing: Switch(
-              activeColor: Colors.amber[600],
+              activeColor: MyColors.mainScreenColors[1],
               value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,
               onChanged: (nv) => _fbUtil.sessions.setEnabled(uid, nv),
             )));
@@ -138,7 +140,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
       );
     } else if (prize['type'] == 'bool') {
       return Switch(
-        activeColor: Colors.amber[600],
+        activeColor: MyColors.mainScreenColors[1],
         value: _getCounter(uid, pid, sessSn) ?? false,
         onChanged: (val) {
           _fbUtil.sessions.setOngoing(uid, pid, val);
