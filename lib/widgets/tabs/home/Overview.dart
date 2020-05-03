@@ -120,14 +120,34 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
 
   List<Widget> _buildList(String uid, AsyncSnapshot<Map> prizeSn, AsyncSnapshot<Map> sessSn) {
     List<Widget> list;
+    Map<int, String> dividersData = Map<int, String>();
+    String cat;
     if (((sessSn.data[uid] ?? Map())['enabled'] ?? false)) {
       list = List<Widget>.generate(prizeSn.data.length, (pI) {
         Map<dynamic, dynamic> prize = prizeSn.data[_fbUtil.prizes.sortedPids[pI]];
+        if (prize['category'] != null && cat != prize['category']) {
+          dividersData[pI] = prize['category'];
+          cat = prize['category'];
+        }
         return ListTile(
           title: Text(prize['name'] ?? 'err'),
           subtitle: _getSubtText(prize['value'], prize['custom_subt']),
           trailing: _getTrailing(uid, prize['pid'], prize, sessSn),
         );
+      });
+      dividersData.forEach((i, txt) {
+        list.insert(
+            i,
+            Container(
+              color: Colors.grey.shade300,
+              height: 35,
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.centerLeft,
+              child: Text(
+                txt?.toUpperCase() ?? 'null cat',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.grey.shade700),
+              ),
+            ));
       });
     }
     list ??= List<Widget>();

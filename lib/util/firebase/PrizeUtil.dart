@@ -33,7 +33,6 @@ class PrizeUtil {
   void _addUpdateTransformer(Event e) {
     prizes[e.snapshot.key] = e.snapshot.value;
     prizes[e.snapshot.key]['name'] ??= 'missing_value';
-    prizes[e.snapshot.key]['category'] ??= 'missing_value';
     prizes[e.snapshot.key]['pid'] ??= e.snapshot.key;
     prizes[e.snapshot.key]['index'] ??= -999;
     if (!sortedPids.contains(e.snapshot.key)) {
