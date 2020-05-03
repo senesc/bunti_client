@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/firebase/PrizeUtil.dart';
-import 'package:bunti_client/util/firebase/SessionUtil.dart';
-import 'package:bunti_client/util/firebase/UserUtil.dart';
+import 'PrizeUtil.dart';
+import 'SessionUtil.dart';
+import 'UserUtil.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -70,7 +70,5 @@ class FirebaseUtil {
       REMOTE CONFIG FUNCTIONS
   */
 
-  Future<dynamic> getConfig(String name) async {
-    return (await FirebaseDatabase.instance.reference().child('config/${name}').once()).value;
-  }
+  Future<dynamic> getConfig(String name) async => (await FirebaseDatabase.instance.reference().child('config/$name').once()).value;
 }

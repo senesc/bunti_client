@@ -1,5 +1,5 @@
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
-import 'package:bunti_client/widgets/subviews/SessionView.dart';
+import '../../../util/firebase/FirebaseSingleton.dart';
+import '../../subviews/SessionView.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer' as dev;
 
@@ -31,52 +31,6 @@ class _SessionCardState extends State<SessionCard> {
                       return ListTile(
                         leading: _getLeadingIcon(session['status']),
                         title: Text(_getDateFromTs(session['proposed_timestamp']) ?? 'err_missing_ts'),
-                        trailing: _getShowBtns(session['approval'])
-                            ? Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
-                                InkWell(
-                                    child: Container(
-                                      height: 34,
-                                      width: 64,
-                                      decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(5))),
-                                      child: Icon(
-                                        Icons.done,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    onTap: () async {
-                                      setState(() {
-                                        _isLoading = true;
-                                      });
-                                      await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(sI), true);
-                                      setState(() {
-                                        _isLoading = false;
-                                      });
-                                    }),
-                                Container(
-                                  width: 5,
-                                ),
-                                InkWell(
-                                  child: Container(
-                                    height: 34,
-                                    width: 64,
-                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(5))),
-                                    child: Icon(
-                                      Icons.cancel,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  onTap: () async {
-                                    setState(() {
-                                      _isLoading = true;
-                                    });
-                                    await _fbUtil.sessions.setApproval(sessionSn.data.keys.elementAt(sI), false);
-                                    setState(() {
-                                      _isLoading = false;
-                                    });
-                                  },
-                                )
-                              ])
-                            : null,
                         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SessionView(session['sid']))),
                       );
                     })
@@ -104,11 +58,11 @@ class _SessionCardState extends State<SessionCard> {
     DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
     DateTime confrontDay = DateTime.now();
     if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Oggi alle ${time.hour}:${time.minute}';
+      return 'Oggi alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
     }
     confrontDay.subtract(Duration(days: 1));
     if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Ieri alle ${time.hour}:${time.minute}';
+      return 'Ieri alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
     }
     return '${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
@@ -131,9 +85,5 @@ class _SessionCardState extends State<SessionCard> {
         return Icon(Icons.device_unknown);
         break;
     }
-  }
-
-  bool _getShowBtns(Map approval) {
-    return !(approval?.containsKey(_fbUtil.currentUser.uid) ?? false);
   }
 }

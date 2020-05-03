@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import 'FirebaseSingleton.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
 
@@ -30,10 +30,9 @@ class PrizeUtil {
     _updateFunc = _cFunc.getHttpsCallable(functionName: 'updatePrize');
   }
 
-  List<Map<dynamic, dynamic>> _addUpdateTransformer(Event e) {
+  void _addUpdateTransformer(Event e) {
     prizes[e.snapshot.key] = e.snapshot.value;
     prizes[e.snapshot.key]['name'] ??= 'missing_value';
-    prizes[e.snapshot.key]['category'] ??= 'missing_value';
     prizes[e.snapshot.key]['pid'] ??= e.snapshot.key;
     prizes[e.snapshot.key]['index'] ??= -999;
     if (!sortedPids.contains(e.snapshot.key)) {
@@ -43,7 +42,7 @@ class PrizeUtil {
     _prizeController.sink.add(prizes);
   }
 
-  List<Map<dynamic, dynamic>> _deleteTransformer(Event e) {
+  void _deleteTransformer(Event e) {
     prizes.remove(e.snapshot.key);
     sortedPids.remove(e.snapshot.key);
     _prizeController.sink.add(prizes);

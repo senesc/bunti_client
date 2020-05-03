@@ -3,7 +3,9 @@ import 'dart:developer' as dev;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
+import '../../util/firebase/FirebaseSingleton.dart';
+
+import '../../util/MyColors.dart';
 
 class SessionView extends StatefulWidget {
   final String sid;
@@ -51,7 +53,7 @@ class _SessionViewState extends State<SessionView> {
           'Sessione',
         ),
         automaticallyImplyLeading: true,
-        backgroundColor: Colors.brown,
+        backgroundColor: MyColors.mainScreenColors[2],
       ),
       body: Column(
           children: List<Widget>()
@@ -92,20 +94,6 @@ class _SessionViewState extends State<SessionView> {
     );
   }
 
-  String _getProposedDateFromTs(int ts) {
-    ts ??= 0;
-    DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
-    DateTime confrontDay = DateTime.now();
-    if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Sessione di oggi alle ${time.hour}:${time.minute}';
-    }
-    confrontDay.subtract(Duration(days: 1));
-    if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-      return 'Sessione di ieri alle ${time.hour}:${time.minute}';
-    }
-    return 'Sessione del ${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-  }
-
   Widget _buildInfoTable() {
     return Card(
         shape: RoundedRectangleBorder(
@@ -137,25 +125,22 @@ class _SessionViewState extends State<SessionView> {
       child: Padding(
         padding: EdgeInsets.all(12),
         child: Wrap(
-          //TODO add protection from saving empty session, and remove not enabled on server when pushed and on client when disabling too
-          children: _session['session']?.keys?.map<Widget>((k) => _buildAvatar(k))?.toList(),
+          children: _session['participants'].map<Widget>((k) => _buildAvatar(k)).toList(),
         ),
       ),
     );
   }
 
-  //TODO add a lot of consts
-
   Widget _buildAvatar(String uid) {
     return Builder(
       builder: (context) => Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: <Widget>[
-            ClipOval(
-              child: InkWell(
-                onTap: () => _showUserDetailSheet(context, uid),
+        child: InkWell(
+          onTap: () => _showUserDetailSheet(context, uid),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: <Widget>[
+              ClipOval(
                 child: CachedNetworkImage(
                   imageUrl: _fbUtil.users.users[uid]['profile_pic_url'] ?? '',
                   height: 64,
@@ -164,9 +149,18 @@ class _SessionViewState extends State<SessionView> {
                   placeholder: (context, url) => IconButton(icon: Icon(Icons.account_circle), onPressed: null),
                 ),
               ),
-            ),
-            Text(_fbUtil.users.users[uid]['name'])
-          ],
+              Container(
+                height: 8,
+                width: 0,
+              ),
+              Text(_fbUtil.users.users[uid]['name']),
+              Container(
+                height: 5,
+                width: 0,
+              ),
+              Text(_session['approval'].containsKey(uid) ? (_session['approval'][uid] ? '✅' : '⛔') : '⏳')
+            ],
+          ),
         ),
       ),
     );
@@ -216,26 +210,29 @@ class _SessionViewState extends State<SessionView> {
   List<Widget> _buildUserPrizeList(String uid) {
     List<Widget> list = List<Widget>();
     _session['session'][uid].forEach((k, v) {
-      if (_fbUtil.prizes.prizes[k] == null || (_fbUtil.prizes.prizes[k]['type'] == 'counter' && v != 0)) {
-        //TODO remove debug
+      if (_fbUtil.prizes.prizes[k]['type'] == 'counter' && v != 0) {
         list.add(ListTile(
           title: Text((_fbUtil.prizes.prizes[k] ?? Map())['name'] ?? 'err'),
-          leading: Icon(Icons.toys),
+          leading: Icon(Icons.radio_button_checked),
           trailing: Text(v.toString() ?? 'err'),
         ));
       }
     });
+    list.insert(
+        0,
+        Container(
+            padding: EdgeInsets.symmetric(horizontal: 15),
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: MyColors.mainScreenColors[2], borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
+            child: Text(
+              _fbUtil.users.users[uid]['name'].toUpperCase(),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+            )));
     return list;
   }
 
-  bool _canApprove(Map session) {
-    if (session['status'] == 'approved' || (session['approval']?.containsKey(_fbUtil.currentUser.uid) ?? false && session['session'][_fbUtil.currentUser.uid]['enabled'] ?? false)) {
-      return false;
-    } else {
-      return true;
-    }
-    //TODO update other similar method in approvalcard.
-  }
+  bool _canApprove(Map session) => !(session['status'] == 'approved' || (session['approval'].containsKey(_fbUtil.currentUser.uid) && session['participants'].contains(_fbUtil.currentUser.uid)));
 
   String _getSessionText(Map session) {
     if (session['status'] == 'pending') {
@@ -246,7 +243,7 @@ class _SessionViewState extends State<SessionView> {
         DateTime time = DateTime.fromMillisecondsSinceEpoch(ts);
         DateTime confrontDay = DateTime.now();
         if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {
-          return 'Approvata oggi alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}'; //TODO update .toString().padLeft(2, '0') in other similar
+          return 'Approvata oggi alle ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
         }
         confrontDay.subtract(Duration(days: 1));
         if (time.year == confrontDay.year && time.month == confrontDay.month && time.day == confrontDay.day) {

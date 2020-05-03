@@ -1,4 +1,5 @@
-import 'package:bunti_client/util/PreferencesSingleton.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../util/PreferencesSingleton.dart';
 import 'package:flutter/material.dart';
 
 class UpdateDialog extends StatefulWidget {
@@ -14,11 +15,12 @@ class UpdateDialog extends StatefulWidget {
 
 class UpdateDialogState extends State<UpdateDialog> {
   bool _dontShowAgain;
+  final String projUrl = 'https://appdistribution.firebase.dev/app_distro/projects/5e49695121247437f9cf3a58';
 
   @override
   void initState() {
-    super.initState();
     _dontShowAgain = widget.initialValue;
+    super.initState();
   }
 
   Widget build(BuildContext context) {
@@ -35,7 +37,7 @@ class UpdateDialogState extends State<UpdateDialog> {
             Padding(
               padding: EdgeInsets.fromLTRB(13, 20, 13, 7),
               child: Text(
-                'Apri App Distribution per aggiornare alla versione ${widget.newVersion}',
+                'Vuoi aggiornare alla versione ${widget.newVersion}?',
                 style: TextStyle(fontSize: 16),
               ),
             ),
@@ -56,7 +58,15 @@ class UpdateDialogState extends State<UpdateDialog> {
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                FlatButton(child: Text('Apri App Distribution'), onPressed: null), //TODO launch appdistribution with intent
+                FlatButton(
+                    child: Text('Aggiorna'),
+                    onPressed: () async {
+                      if (await canLaunch(projUrl)) {
+                        await launch(projUrl);
+                      } else {
+                        throw 'Could not launch $projUrl';
+                      }
+                    }),
                 FlatButton(
                     child: Text('OK'),
                     onPressed: () {

@@ -1,5 +1,5 @@
-import 'package:bunti_client/util/firebase/FirebaseSingleton.dart';
-import 'package:bunti_client/widgets/menus/EditPrizes.dart';
+import '../../util/firebase/FirebaseSingleton.dart';
+import 'EditPrizes.dart';
 import 'package:flutter/material.dart';
 
 class SettingsPage extends StatelessWidget {
