@@ -6,6 +6,7 @@ import 'package:vibration/vibration.dart';
 import '../../../util/MyColors.dart';
 import '../../../util/firebase/FirebaseSingleton.dart';
 import '../../ConfirmDialog.dart';
+import '../../ManDialog.dart';
 
 class OverviewPage extends StatefulWidget {
   @override
@@ -130,10 +131,22 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
           cat = prize['category'];
         }
         return ListTile(
-          title: Text(prize['name'] ?? 'err'),
-          subtitle: _getSubtText(prize['value'], prize['custom_subt']),
-          trailing: _getTrailing(uid, prize['pid'], prize, sessSn),
-        );
+            title: Text(prize['name'] ?? 'err'),
+            subtitle: _getSubtText(prize['value'], prize['custom_subt']),
+            trailing: _getTrailing(uid, prize['pid'], prize, sessSn),
+            leading: Container(
+              height: 48,
+              width: 48,
+              child: (prize['hasManual'] ?? false)
+                  ? IconButton(
+                      icon: Icon(Icons.help_outline),
+                      onPressed: () => showDialog(
+                          context: context,
+                          builder: (context) => ManDialog(
+                                keyword: prize['pid'],
+                              )))
+                  : Icon(Icons.radio_button_checked),
+            ));
       });
       dividersData.forEach((i, txt) {
         list.insert(
@@ -155,11 +168,18 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
         0,
         ListTile(
             title: Text('Partecipa?'),
+            leading: IconButton(
+                icon: Icon(Icons.help_outline),
+                onPressed: () => showDialog(
+                    context: context,
+                    builder: (context) => ManDialog(
+                          keyword: 'participants',
+                        ))),
             trailing: Switch(
               activeColor: MyColors.mainScreenColors[1],
               value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,
               onChanged: (nv) async {
-                if (!nv && (sessSn.data[uid] ?? Map()).entries.any((en) => en.key != 'enabled')) {
+                if (!nv && (sessSn.data[uid] ?? Map()).entries.any((en) => en.keyword != 'enabled')) {
                   var c = await showDialog<bool>(
                       context: context,
                       builder: (context) => ConfirmDialog(
