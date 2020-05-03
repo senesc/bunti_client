@@ -125,7 +125,7 @@ class _SessionViewState extends State<SessionView> {
       child: Padding(
         padding: EdgeInsets.all(12),
         child: Wrap(
-          children: _session['session']?.keys?.map<Widget>((k) => _buildAvatar(k))?.toList(),
+          children: _session['participants'].map<Widget>((k) => _buildAvatar(k)).toList(),
         ),
       ),
     );
@@ -135,12 +135,12 @@ class _SessionViewState extends State<SessionView> {
     return Builder(
       builder: (context) => Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: <Widget>[
-            ClipOval(
-              child: InkWell(
-                onTap: () => _showUserDetailSheet(context, uid),
+        child: InkWell(
+          onTap: () => _showUserDetailSheet(context, uid),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: <Widget>[
+              ClipOval(
                 child: CachedNetworkImage(
                   imageUrl: _fbUtil.users.users[uid]['profile_pic_url'] ?? '',
                   height: 64,
@@ -149,9 +149,18 @@ class _SessionViewState extends State<SessionView> {
                   placeholder: (context, url) => IconButton(icon: Icon(Icons.account_circle), onPressed: null),
                 ),
               ),
-            ),
-            Text(_fbUtil.users.users[uid]['name'])
-          ],
+              Container(
+                height: 8,
+                width: 0,
+              ),
+              Text(_fbUtil.users.users[uid]['name']),
+              Container(
+                height: 5,
+                width: 0,
+              ),
+              Text(_session['approval'].containsKey(uid) ? (_session['approval'][uid] ? '✅' : '⛔') : '⏳')
+            ],
+          ),
         ),
       ),
     );
@@ -209,6 +218,17 @@ class _SessionViewState extends State<SessionView> {
         ));
       }
     });
+    list.insert(
+        0,
+        Container(
+            padding: EdgeInsets.symmetric(horizontal: 15),
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: MyColors.mainScreenColors[2], borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
+            child: Text(
+              _fbUtil.users.users[uid]['name'].toUpperCase(),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+            )));
     return list;
   }
 
