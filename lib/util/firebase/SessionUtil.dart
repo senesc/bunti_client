@@ -14,6 +14,7 @@ class SessionUtil {
 
   Map<String, Map<dynamic, dynamic>> sessions = Map<String, Map<dynamic, dynamic>>();
   Map<String, Map<dynamic, dynamic>> ongoingSession = Map<String, Map<dynamic, dynamic>>();
+  List<String> sortedSids = List<String>();
 
   StreamController<Map<String, Map<dynamic, dynamic>>> _sessionsController = StreamController<Map<String, Map<dynamic, dynamic>>>();
   Stream<Map<String, Map<dynamic, dynamic>>> onSessionChange;
@@ -35,6 +36,10 @@ class SessionUtil {
   void _updateTransformer(Event e) {
     sessions[e.snapshot.key.toString()] = e.snapshot.value;
     sessions[e.snapshot.key.toString()]['sid'] = e.snapshot.key;
+    if (!sortedSids.contains(e.snapshot.key)) {
+      sortedSids.add(e.snapshot.key);
+      sortedSids.sort((p1, p2) => sessions[p2]['proposed_timestamp'] - sessions[p1]['proposed_timestamp']);
+    }
     _sessionsController.sink.add(sessions);
   }
 

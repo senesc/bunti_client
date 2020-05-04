@@ -27,7 +27,7 @@ class _SessionCardState extends State<SessionCard> {
                   ),
                   child: Column(
                     children: List<Widget>.generate(sessionSn.data.length < 10 ? sessionSn.data.length : 10, (sI) {
-                      Map session = sessionSn.data.values.elementAt(sI);
+                      Map session = sessionSn.data[_fbUtil.sessions.sortedSids[sI]];
                       return ListTile(
                         leading: _getLeadingIcon(session['status']),
                         title: Text(_getDateFromTs(session['proposed_timestamp']) ?? 'err_missing_ts'),
