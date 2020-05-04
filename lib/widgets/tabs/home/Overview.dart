@@ -52,7 +52,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                 behavior: SnackBarBehavior.fixed,
                 duration: Duration(seconds: 1),
               ));
-            } else if (participants.length < 3) {
+            } else if (participants.length < 2) {
               //TODO change to 3 for production
               Scaffold.of(context).showSnackBar(SnackBar(
                 content: Text('Devono esserci almeno tre partecipanti'),
@@ -179,7 +179,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
               activeColor: MyColors.mainScreenColors[1],
               value: (sessSn.data[uid] ?? Map())['enabled'] ?? false,
               onChanged: (nv) async {
-                if (!nv && (sessSn.data[uid] ?? Map()).entries.any((en) => en.keyword != 'enabled')) {
+                if (!nv && (sessSn.data[uid] ?? Map()).entries.any((en) => en.key != 'enabled')) {
                   var c = await showDialog<bool>(
                       context: context,
                       builder: (context) => ConfirmDialog(
