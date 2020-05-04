@@ -98,7 +98,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                                     children: List<Widget>.generate(tabsNo, (uI) {
                                       String uid = _fbUtil.users.users.keys.elementAt(uI);
                                       if ((prizeSn.data?.length ?? 0) > 0) {
-                                        return ListView(children: _buildList(uid, prizeSn, sessSn));
+                                        return ListView(physics: BouncingScrollPhysics(), children: _buildList(uid, prizeSn, sessSn));
                                       } else {
                                         return Center(
                                           child: Text('Caricamento'),
@@ -127,7 +127,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
       list = List<Widget>.generate(prizeSn.data.length, (pI) {
         Map<dynamic, dynamic> prize = prizeSn.data[_fbUtil.prizes.sortedPids[pI]];
         if (prize['category'] != null && cat != prize['category']) {
-          dividersData[pI] = prize['category'];
+          dividersData[pI + dividersData.length] = prize['category'];
           cat = prize['category'];
         }
         return ListTile(
@@ -145,7 +145,7 @@ class _OverviewPageState extends State<OverviewPage> with SingleTickerProviderSt
                           builder: (context) => ManDialog(
                                 keyword: prize['pid'],
                               )))
-                  : Icon(Icons.radio_button_checked),
+                  : null,
             ));
       });
       dividersData.forEach((i, txt) {
