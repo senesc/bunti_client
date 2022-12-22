@@ -1,0 +1,1 @@
+the firebase keys were rotated before this repository was made public. if you can read this, the api keys are not valid anymore. please make your own firebase project to compile the application.
